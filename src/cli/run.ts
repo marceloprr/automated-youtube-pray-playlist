@@ -8,8 +8,11 @@
 import "./load-env";
 import { syncRoutine } from "@/lib/agent";
 import { CONFIG_FILE } from "@/lib/config-file";
+import { formatRunReport } from "@/lib/run-report";
+import { emailConfigured, sendEmail } from "@/lib/send-email";
 import { getStore } from "@/lib/store";
 import { runDueRoutines } from "@/lib/scheduler";
+import type { RoutineSchedule } from "@/lib/scheduler";
 import type { Run } from "@/lib/types";
 import { credentialStatus } from "@/lib/youtube";
 
@@ -18,16 +21,28 @@ type Options = {
   due: boolean;
   dryRun: boolean;
   allowCreate: boolean;
+  notify: boolean;
+  jsonOut?: string;
 };
 
 function parseArgs(argv: string[]): Options {
-  const options: Options = { routineIds: [], due: false, dryRun: false, allowCreate: false };
+  let notify: boolean | undefined;
+  const options: Options = {
+    routineIds: [],
+    due: false,
+    dryRun: false,
+    allowCreate: false,
+    notify: false,
+  };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--routine" || arg === "-r") options.routineIds.push(argv[++i] ?? "");
     else if (arg === "--due") options.due = true;
     else if (arg === "--dry-run") options.dryRun = true;
     else if (arg === "--allow-create") options.allowCreate = true;
+    else if (arg === "--notify") notify = true;
+    else if (arg === "--no-notify") notify = false;
+    else if (arg === "--json-out") options.jsonOut = argv[++i] ?? "";
     else if (arg === "--help" || arg === "-h") {
       console.log(
         [
@@ -37,12 +52,16 @@ function parseArgs(argv: string[]): Options {
           "      --due           Build only the routines whose time has come",
           "      --dry-run       Report what would change without writing",
           "      --allow-create  Permit creating a playlist that does not exist yet",
+          "      --notify        Send NOTIFY_EMAIL_TO after the run (also auto when env is set)",
+          "      --no-notify     Skip email even when NOTIFY_EMAIL_TO is set",
+          "      --json-out <f>  Write run results as JSON for CI integrations",
         ].join("\n"),
       );
       process.exit(0);
     }
   }
   if (!options.routineIds.length && !options.due) options.due = true;
+  options.notify = notify ?? emailConfigured();
   return options;
 }
 
@@ -87,16 +106,38 @@ async function main() {
   }
 
   const runs: Run[] = [];
+  const skipped: RoutineSchedule[] = [];
   if (options.due) {
-    const { ran, skipped } = await runDueRoutines("cron");
-    runs.push(...ran);
-    for (const skip of skipped) console.log(`skipped   ${skip.routineId} — ${skip.reason}`);
+    const result = await runDueRoutines("cron");
+    runs.push(...result.ran);
+    skipped.push(...result.skipped);
+    for (const skip of result.skipped) console.log(`skipped   ${skip.routineId} — ${skip.reason}`);
   }
   for (const routineId of options.routineIds) {
     runs.push(await syncRoutine(routineId, { trigger: "cron", dryRun: options.dryRun }));
   }
 
   runs.forEach(report);
+
+  if (options.jsonOut) {
+    const { writeFileSync } = await import("node:fs");
+    writeFileSync(
+      options.jsonOut,
+      JSON.stringify({ runs, skipped }, null, 2),
+      "utf8",
+    );
+  }
+
+  if (options.notify && (runs.length > 0 || options.routineIds.length > 0)) {
+    const to = process.env.NOTIFY_EMAIL_TO?.trim();
+    if (!to) {
+      console.error("\nEmail skipped: set NOTIFY_EMAIL_TO.");
+    } else {
+      const report = formatRunReport(runs, skipped);
+      await sendEmail({ to, ...report });
+      console.log(`\nemail     sent to ${to}`);
+    }
+  }
 
   if (runs.some((run) => run.status === "failed")) process.exit(1);
   // "partial" usually means today's video is not published yet, which is an
