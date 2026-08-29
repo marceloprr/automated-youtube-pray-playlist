@@ -30,7 +30,7 @@ export const MORNING: RoutineConfig = {
   timezone: DEFAULT_TIMEZONE,
   locale: DEFAULT_LOCALE,
   playlistMode: "rolling",
-  titleTemplate: "Oração da Manhã — {date}",
+  titleTemplate: "Morning Pray",
   descriptionTemplate:
     "Montada automaticamente todas as manhãs.\n\n{tracklist}\n\nAtualizada em {timestamp}.",
   privacy: "unlisted",
@@ -84,7 +84,7 @@ export const AFTERNOON: RoutineConfig = {
   timezone: DEFAULT_TIMEZONE,
   locale: DEFAULT_LOCALE,
   playlistMode: "rolling",
-  titleTemplate: "Oração da Tarde — {date}",
+  titleTemplate: "Afternoon Pray",
   descriptionTemplate:
     "Montada automaticamente com os vídeos publicados hoje.\n\n{tracklist}\n\nAtualizada em {timestamp}.",
   privacy: "unlisted",

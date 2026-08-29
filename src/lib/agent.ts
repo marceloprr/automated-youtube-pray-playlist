@@ -256,18 +256,6 @@ export async function syncRoutine(routineId: string, options: SyncOptions = {}):
     const plan = await planRoutine(routine, client, now);
     await cacheFixedVideos(routineId, plan);
 
-    if (plan.blocking) {
-      return finish({
-        ...base,
-        finishedAt: new Date().toISOString(),
-        status: "partial",
-        videos: plan.videos,
-        ops: [],
-        warnings: [...plan.warnings, "Playlist left untouched until the required video is available."],
-        awaitingUpload: true,
-      });
-    }
-
     if (!plan.videos.length) {
       return finish({
         ...base,
@@ -276,9 +264,13 @@ export async function syncRoutine(routineId: string, options: SyncOptions = {}):
         videos: [],
         ops: [],
         warnings: [...plan.warnings, "Nothing to publish: no videos resolved."],
-        awaitingUpload: true,
+        awaitingUpload: plan.blocking,
       });
     }
+
+    const publishWarnings = plan.blocking
+      ? [...plan.warnings, "Some slots are still empty — published what is available and will retry."]
+      : plan.warnings;
 
     if (!client.canWrite) {
       return finish({
@@ -369,7 +361,7 @@ export async function syncRoutine(routineId: string, options: SyncOptions = {}):
     }
 
     const changed = ops.some((op) => op.action !== "keep");
-    const status: RunStatus = plan.warnings.length ? "partial" : "success";
+    const status: RunStatus = plan.blocking || plan.warnings.length ? "partial" : "success";
 
     return finish({
       ...base,
@@ -380,7 +372,8 @@ export async function syncRoutine(routineId: string, options: SyncOptions = {}):
       playlistUrl: playlistId ? `https://www.youtube.com/playlist?list=${playlistId}` : undefined,
       videos: plan.videos,
       ops: changed ? ops : [{ action: "keep", title: "Already up to date" }],
-      warnings: plan.warnings,
+      warnings: publishWarnings,
+      awaitingUpload: plan.blocking,
     });
   } catch (error) {
     return finish({
