@@ -71,20 +71,35 @@ function formatRunHtml(run: Run): string {
     .join("\n");
 }
 
+const PERIOD_LABEL: Record<string, string> = {
+  morning: "Morning",
+  afternoon: "Afternoon",
+};
+
+function periodLabel(run: Run): string {
+  return PERIOD_LABEL[run.routineId] ?? run.routineName;
+}
+
 export function formatRunReport(
   runs: Run[],
   skipped: RoutineSchedule[] = [],
 ): { subject: string; text: string; html: string } {
   const failed = runs.some((run) => run.status === "failed");
   const partial = runs.some((run) => run.status === "partial");
-  const headline =
+  const status =
     runs.length === 0
       ? "No routines ran"
       : failed
-        ? "Playlist build failed"
+        ? "Failed"
         : partial
-          ? "Playlist build partial"
-          : "Playlist build complete";
+          ? "Partial"
+          : "Built";
+  const periods = [...new Set(runs.map(periodLabel))];
+  const periodPart = periods.length ? periods.join(", ") : null;
+  const subject = periodPart
+    ? `Vigil-Mail — ${periodPart} — ${status}`
+    : `Vigil-Mail — ${status}`;
+  const headline = periodPart ? `${periodPart} playlist · ${status}` : status;
 
   const textParts = [headline, ""];
 
@@ -111,7 +126,7 @@ export function formatRunReport(
   ];
 
   return {
-    subject: `Vigil-Mail — ${headline}`,
+    subject,
     text: textParts.join("\n").trim(),
     html: htmlParts.filter(Boolean).join("\n<hr/>\n"),
   };
