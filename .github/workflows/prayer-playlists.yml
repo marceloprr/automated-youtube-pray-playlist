@@ -1,7 +1,8 @@
 name: Build prayer playlists
 
-# Times are UTC. São Paulo is UTC-3 all year (Brazil no longer observes DST),
-# so 05:45 local is 08:45 UTC and 16:00 local is 19:00 UTC.
+# Times are UTC. São Paulo is UTC-3 all year (Brazil no longer observes DST).
+# Morning runs at 05:45 local (08:45 UTC) with a 4-hour retry window → until 09:45.
+# Afternoon runs at 16:00 local (19:00 UTC) with a 4-hour retry window → until 20:00.
 #
 # GitHub only runs scheduled workflows on a best-effort basis and often starts
 # them late, so each routine gets a window of attempts rather than one shot.
@@ -9,8 +10,8 @@ name: Build prayer playlists
 # that changes nothing makes no writes, so the extra attempts are harmless.
 on:
   schedule:
-    - cron: "*/15 8-9 * * *" # morning window, 05:00-06:45 in São Paulo
-    - cron: "*/15 19-20 * * *" # afternoon window, 16:00-17:45 in São Paulo
+    - cron: "*/15 8-12 * * *" # morning window, 05:00-09:59 in São Paulo
+    - cron: "*/15 19-23 * * *" # afternoon window, 16:00-20:59 in São Paulo
   workflow_dispatch:
     inputs:
       routine:
