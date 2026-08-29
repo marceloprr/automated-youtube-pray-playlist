@@ -190,8 +190,8 @@ export function RoutineCard({
             <div className="flex items-start gap-2">
               <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
               <ul className="flex-1 space-y-1 text-xs text-amber-900 dark:text-amber-200">
-                {plan.warnings.map((warning) => (
-                  <li key={warning}>{warning}</li>
+                {plan.warnings.map((warning, index) => (
+                  <li key={`${routine.id}-warning-${index}`}>{warning}</li>
                 ))}
               </ul>
               <button

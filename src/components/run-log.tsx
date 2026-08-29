@@ -61,8 +61,8 @@ export function RunLog({ runs }: { runs: Run[] }) {
                     <p className="mt-0.5 text-sm text-muted-foreground">
                       {run.error ?? `${run.videos.length} videos · ${summarize(run.ops)}`}
                     </p>
-                    {run.warnings.map((warning) => (
-                      <p key={warning} className="mt-0.5 text-xs text-amber-700 dark:text-amber-400">
+                    {run.warnings.map((warning, index) => (
+                      <p key={`${run.id}-warning-${index}`} className="mt-0.5 text-xs text-amber-700 dark:text-amber-400">
                         {warning}
                       </p>
                     ))}

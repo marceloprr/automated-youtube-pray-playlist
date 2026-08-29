@@ -21,7 +21,7 @@ function emptyStore(): StoreShape {
   };
 }
 
-type Cache = { data: StoreShape; ephemeral: boolean };
+type Cache = { data: StoreShape; ephemeral: boolean; loadedAt: number };
 
 // Next.js reloads modules between requests in dev, so hang the cache off
 // globalThis to keep a single source of truth per process.
@@ -35,6 +35,7 @@ async function loadFromDisk(): Promise<Cache> {
     const parsed = JSON.parse(raw) as Partial<StoreShape>;
     return {
       ephemeral: false,
+      loadedAt: Date.now(),
       data: {
         // Saved settings win locally; the committed file only seeds a fresh
         // checkout, which is the situation every CI run starts from.
@@ -45,13 +46,22 @@ async function loadFromDisk(): Promise<Cache> {
       },
     };
   } catch {
-    return { ephemeral: false, data: emptyStore() };
+    return { ephemeral: false, loadedAt: Date.now(), data: emptyStore() };
   }
 }
 
 export async function getStore(): Promise<StoreShape> {
   if (!globalRef.__prayerStore) {
     globalRef.__prayerStore = await loadFromDisk();
+  } else if (!globalRef.__prayerStore.ephemeral) {
+    try {
+      const stat = await fs.stat(DATA_FILE);
+      if (stat.mtimeMs > globalRef.__prayerStore.loadedAt) {
+        globalRef.__prayerStore = await loadFromDisk();
+      }
+    } catch {
+      // store file missing — keep in-memory copy
+    }
   }
   return globalRef.__prayerStore.data;
 }

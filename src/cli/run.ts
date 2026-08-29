@@ -5,6 +5,7 @@
  *   npm run agent -- --routine morning
  *   npm run agent -- --due
  */
+import "./load-env";
 import { syncRoutine } from "@/lib/agent";
 import { CONFIG_FILE } from "@/lib/config-file";
 import { getStore } from "@/lib/store";
