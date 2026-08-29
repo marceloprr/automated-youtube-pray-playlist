@@ -1,0 +1,164 @@
+const partsCache = new Map<string, Intl.DateTimeFormat>();
+
+function formatter(timeZone: string) {
+  let fmt = partsCache.get(timeZone);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+    });
+    partsCache.set(timeZone, fmt);
+  }
+  return fmt;
+}
+
+export type ZonedParts = {
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+  second: number;
+};
+
+export function zonedParts(date: Date, timeZone: string): ZonedParts {
+  const raw: Record<string, string> = {};
+  for (const part of formatter(timeZone).formatToParts(date)) {
+    if (part.type !== "literal") raw[part.type] = part.value;
+  }
+  return {
+    year: Number(raw.year),
+    month: Number(raw.month),
+    day: Number(raw.day),
+    // Intl emits "24" for midnight in the h23-vs-h24 edge case.
+    hour: Number(raw.hour) % 24,
+    minute: Number(raw.minute),
+    second: Number(raw.second),
+  };
+}
+
+/** Offset of `timeZone` from UTC, in milliseconds, at the given instant. */
+function offsetMs(date: Date, timeZone: string): number {
+  const p = zonedParts(date, timeZone);
+  const asUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+  return asUtc - date.getTime();
+}
+
+/** Turn a local wall-clock time in `timeZone` into a real instant. */
+export function zonedTimeToInstant(
+  timeZone: string,
+  year: number,
+  month: number,
+  day: number,
+  hour: number,
+  minute: number,
+): Date {
+  const guess = Date.UTC(year, month - 1, day, hour, minute);
+  const first = offsetMs(new Date(guess), timeZone);
+  const candidate = guess - first;
+  const second = offsetMs(new Date(candidate), timeZone);
+  // DST transitions shift the offset between the guess and the real instant.
+  return new Date(second === first ? candidate : guess - second);
+}
+
+export function localDateKey(date: Date, timeZone: string): string {
+  const p = zonedParts(date, timeZone);
+  return `${p.year}-${String(p.month).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`;
+}
+
+export function parseHhMm(value: string): { hour: number; minute: number } {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(value.trim());
+  if (!match) return { hour: 7, minute: 0 };
+  return {
+    hour: Math.min(23, Math.max(0, Number(match[1]))),
+    minute: Math.min(59, Math.max(0, Number(match[2]))),
+  };
+}
+
+/** The next instant at which `runAt` occurs in `timeZone`, strictly after `from`. */
+export function nextOccurrence(runAt: string, timeZone: string, from: Date = new Date()): Date {
+  const { hour, minute } = parseHhMm(runAt);
+  const today = zonedParts(from, timeZone);
+  const todayRun = zonedTimeToInstant(timeZone, today.year, today.month, today.day, hour, minute);
+  if (todayRun.getTime() > from.getTime()) return todayRun;
+  const tomorrow = new Date(from.getTime() + 24 * 60 * 60 * 1000);
+  const t = zonedParts(tomorrow, timeZone);
+  return zonedTimeToInstant(timeZone, t.year, t.month, t.day, hour, minute);
+}
+
+/**
+ * The most recent instant at which `runAt` occurred in `timeZone`, at or before
+ * `from`. Used to decide whether today's run has already happened.
+ */
+export function lastOccurrence(runAt: string, timeZone: string, from: Date = new Date()): Date {
+  const { hour, minute } = parseHhMm(runAt);
+  const today = zonedParts(from, timeZone);
+  const todayRun = zonedTimeToInstant(timeZone, today.year, today.month, today.day, hour, minute);
+  if (todayRun.getTime() <= from.getTime()) return todayRun;
+  const yesterday = new Date(from.getTime() - 24 * 60 * 60 * 1000);
+  const y = zonedParts(yesterday, timeZone);
+  return zonedTimeToInstant(timeZone, y.year, y.month, y.day, hour, minute);
+}
+
+const LONG_DATE_CACHE = new Map<string, Intl.DateTimeFormat>();
+
+export function formatLongDate(date: Date, timeZone: string, locale = "pt-BR"): string {
+  const key = `${timeZone}|${locale}`;
+  let fmt = LONG_DATE_CACHE.get(key);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat(locale, {
+      timeZone,
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+    LONG_DATE_CACHE.set(key, fmt);
+  }
+  return fmt.format(date);
+}
+
+export function formatRelative(iso: string | undefined, now = Date.now()): string {
+  if (!iso) return "never";
+  const then = new Date(iso).getTime();
+  if (Number.isNaN(then)) return "never";
+  const diff = then - now;
+  const abs = Math.abs(diff);
+  const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+  const units: [Intl.RelativeTimeFormatUnit, number][] = [
+    ["day", 86_400_000],
+    ["hour", 3_600_000],
+    ["minute", 60_000],
+  ];
+  for (const [unit, ms] of units) {
+    if (abs >= ms) return rtf.format(Math.round(diff / ms), unit);
+  }
+  return diff >= 0 ? "in a moment" : "just now";
+}
+
+export const COMMON_TIMEZONES = [
+  "America/Sao_Paulo",
+  "America/New_York",
+  "America/Chicago",
+  "America/Denver",
+  "America/Los_Angeles",
+  "America/Mexico_City",
+  "America/Bogota",
+  "America/Buenos_Aires",
+  "Europe/Lisbon",
+  "Europe/London",
+  "Europe/Madrid",
+  "Europe/Rome",
+  "Europe/Warsaw",
+  "Africa/Lagos",
+  "Asia/Manila",
+  "Asia/Kolkata",
+  "Australia/Sydney",
+  "UTC",
+];

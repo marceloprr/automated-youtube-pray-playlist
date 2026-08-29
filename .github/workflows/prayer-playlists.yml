@@ -1,0 +1,52 @@
+name: Build prayer playlists
+
+# Times are UTC. São Paulo is UTC-3 all year (Brazil no longer observes DST),
+# so 05:45 local is 08:45 UTC and 16:00 local is 19:00 UTC.
+#
+# GitHub only runs scheduled workflows on a best-effort basis and often starts
+# them late, so each routine gets a window of attempts rather than one shot.
+# The agent itself decides whether a routine is actually due, and a rebuild
+# that changes nothing makes no writes, so the extra attempts are harmless.
+on:
+  schedule:
+    - cron: "*/15 8-9 * * *" # morning window, 05:00-06:45 in São Paulo
+    - cron: "*/15 19-20 * * *" # afternoon window, 16:00-17:45 in São Paulo
+  workflow_dispatch:
+    inputs:
+      routine:
+        description: "Routine to build (leave empty to build whatever is due)"
+        required: false
+        type: choice
+        options: ["", "morning", "afternoon"]
+        default: ""
+
+concurrency:
+  group: prayer-playlists
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build playlists
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: |
+          if [ -n "${{ inputs.routine }}" ]; then
+            npm run agent -- --routine "${{ inputs.routine }}"
+          else
+            npm run agent -- --due
+          fi

@@ -1,0 +1,396 @@
+import { getStore, mutateStore, recordRun } from "@/lib/store";
+import { formatLongDate, localDateKey } from "@/lib/time";
+import type {
+  PlaylistItem,
+  PlaylistOp,
+  ResolvedSlot,
+  RoutineConfig,
+  RoutinePlan,
+  Run,
+  RunStatus,
+  RunTrigger,
+  VideoRef,
+} from "@/lib/types";
+import type { PlaylistMeta, YouTubeClient } from "@/lib/youtube/client";
+import { matchesTitleFilter } from "@/lib/youtube/client";
+import { getYouTubeClient } from "@/lib/youtube";
+
+const UPLOAD_SCAN_SIZE = 25;
+
+function renderTemplate(
+  template: string,
+  ctx: { routine: RoutineConfig; now: Date; videos: VideoRef[] },
+): string {
+  const { routine, now, videos } = ctx;
+  const locale = routine.locale || "pt-BR";
+  const tracklist = videos.map((v, i) => `${i + 1}. ${v.title}`).join("\n");
+  const timestamp = new Intl.DateTimeFormat(locale, {
+    timeZone: routine.timezone,
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(now);
+
+  return template
+    .replaceAll("{date}", formatLongDate(now, routine.timezone, locale))
+    .replaceAll("{date_short}", localDateKey(now, routine.timezone))
+    .replaceAll(
+      "{weekday}",
+      new Intl.DateTimeFormat(locale, { timeZone: routine.timezone, weekday: "long" }).format(now),
+    )
+    .replaceAll("{routine}", routine.name)
+    .replaceAll("{count}", String(videos.length))
+    .replaceAll("{tracklist}", tracklist)
+    .replaceAll("{timestamp}", timestamp);
+}
+
+/** Resolve every slot in the routine into the concrete videos for today. */
+export async function planRoutine(
+  routine: RoutineConfig,
+  client: YouTubeClient = getYouTubeClient(),
+  now: Date = new Date(),
+): Promise<RoutinePlan & { blocking: boolean }> {
+  const slots: ResolvedSlot[] = [];
+  const warnings: string[] = [];
+  let blocking = false;
+
+  for (const item of routine.items) {
+    if (item.kind === "fixed") {
+      if (!item.videoId) {
+        slots.push({
+          itemId: item.id,
+          label: item.label,
+          kind: "fixed",
+          videos: [],
+          warning: "No video chosen yet",
+        });
+        continue;
+      }
+
+      let video: VideoRef | undefined;
+      try {
+        [video] = await client.getVideos([item.videoId]);
+      } catch {
+        video = undefined;
+      }
+      if (!video) {
+        video = item.cached;
+        if (!video) {
+          warnings.push(`"${item.label}": video ${item.videoId} could not be loaded.`);
+        }
+      }
+      slots.push({
+        itemId: item.id,
+        label: item.label,
+        kind: "fixed",
+        videos: video ? [video] : [],
+        warning: video ? undefined : "Video not found",
+      });
+      continue;
+    }
+
+    let uploads: VideoRef[] = [];
+    let fetchError: string | undefined;
+    try {
+      uploads = await client.listUploads(item.channel.uploadsPlaylistId, UPLOAD_SCAN_SIZE);
+    } catch (error) {
+      fetchError = error instanceof Error ? error.message : String(error);
+    }
+
+    const cutoff = now.getTime() - item.maxAgeHours * 3_600_000;
+    const fresh = uploads
+      .filter((v) => new Date(v.publishedAt).getTime() >= cutoff)
+      .filter((v) => matchesTitleFilter(v.title, item.titleFilter))
+      .slice(0, Math.max(1, item.maxVideos));
+
+    let warning: string | undefined;
+    if (fetchError) {
+      warning = `Could not read ${item.channel.title}: ${fetchError}`;
+      warnings.push(warning);
+      if (item.required) blocking = true;
+    } else if (!fresh.length) {
+      warning = `No upload from ${item.channel.title} in the last ${item.maxAgeHours}h${
+        item.titleFilter ? ` matching "${item.titleFilter}"` : ""
+      }.`;
+      warnings.push(warning);
+      if (item.required) blocking = true;
+    } else if (fresh.length < item.maxVideos) {
+      warning = `Found ${fresh.length} of ${item.maxVideos} expected uploads.`;
+      warnings.push(`"${item.label}": ${warning}`);
+    }
+
+    slots.push({ itemId: item.id, label: item.label, kind: "latest", videos: fresh, warning });
+  }
+
+  const seen = new Set<string>();
+  const videos: VideoRef[] = [];
+  for (const slot of slots) {
+    for (const video of slot.videos) {
+      if (seen.has(video.videoId)) continue;
+      seen.add(video.videoId);
+      videos.push(video);
+    }
+  }
+
+  return {
+    routineId: routine.id,
+    routineName: routine.name,
+    generatedAt: now.toISOString(),
+    localDate: localDateKey(now, routine.timezone),
+    playlistTitle: renderTemplate(routine.titleTemplate, { routine, now, videos }),
+    playlistDescription: renderTemplate(routine.descriptionTemplate, { routine, now, videos }),
+    slots,
+    videos,
+    warnings,
+    blocking,
+  };
+}
+
+/**
+ * Minimal set of add/remove/move operations that turns `current` into
+ * `desiredVideoIds`, simulated against a working copy so dry runs are exact.
+ */
+export function reconcile(
+  current: PlaylistItem[],
+  desiredVideoIds: string[],
+): { ops: PlaylistOp[]; removals: PlaylistItem[]; final: string[] } {
+  const working = current.map((i) => ({ ...i }));
+  const ops: PlaylistOp[] = [];
+  const removals: PlaylistItem[] = [];
+
+  const wanted = new Map<string, number>();
+  for (const id of desiredVideoIds) wanted.set(id, (wanted.get(id) ?? 0) + 1);
+
+  for (let i = working.length - 1; i >= 0; i -= 1) {
+    const budget = wanted.get(working[i].videoId) ?? 0;
+    if (budget > 0) {
+      wanted.set(working[i].videoId, budget - 1);
+    } else {
+      removals.push(working[i]);
+      ops.push({ action: "remove", videoId: working[i].videoId, from: i });
+      working.splice(i, 1);
+    }
+  }
+
+  desiredVideoIds.forEach((videoId, target) => {
+    const at = working.findIndex((item, index) => index >= target && item.videoId === videoId);
+    if (at === -1) {
+      working.splice(target, 0, { playlistItemId: `pending-${target}-${videoId}`, videoId });
+      ops.push({ action: "add", videoId, to: target });
+      return;
+    }
+    if (at === target) {
+      ops.push({ action: "keep", videoId, to: target });
+      return;
+    }
+    const [item] = working.splice(at, 1);
+    working.splice(target, 0, item);
+    ops.push({ action: "move", videoId, from: at, to: target });
+  });
+
+  return { ops, removals, final: working.map((i) => i.videoId) };
+}
+
+/**
+ * Remember the title and thumbnail of pinned videos so the dashboard renders
+ * them instantly, and keeps rendering them if YouTube is unreachable.
+ */
+async function cacheFixedVideos(routineId: string, plan: RoutinePlan): Promise<void> {
+  const resolved = new Map(
+    plan.slots
+      .filter((slot) => slot.kind === "fixed" && slot.videos.length)
+      .map((slot) => [slot.itemId, slot.videos[0]]),
+  );
+  if (!resolved.size) return;
+
+  await mutateStore((store) => {
+    const routine = store.config.routines.find((r) => r.id === routineId);
+    if (!routine) return;
+    for (const item of routine.items) {
+      const video = resolved.get(item.id);
+      if (item.kind === "fixed" && video && item.cached?.videoId !== video.videoId) {
+        item.cached = video;
+      }
+    }
+  });
+}
+
+export type SyncOptions = {
+  trigger?: RunTrigger;
+  dryRun?: boolean;
+  now?: Date;
+  client?: YouTubeClient;
+};
+
+export async function syncRoutine(routineId: string, options: SyncOptions = {}): Promise<Run> {
+  const { trigger = "manual", dryRun = false, now = new Date() } = options;
+  const client = options.client ?? getYouTubeClient();
+  const store = await getStore();
+  const routine = store.config.routines.find((r) => r.id === routineId);
+  if (!routine) throw new Error(`Unknown routine "${routineId}"`);
+
+  const startedAt = now.toISOString();
+  const base = {
+    id: `run_${now.getTime().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+    routineId: routine.id,
+    routineName: routine.name,
+    startedAt,
+    trigger,
+    dryRun,
+  };
+
+  const finish = async (run: Run): Promise<Run> => {
+    await recordRun(run);
+    if (!dryRun) {
+      await mutateStore((s) => {
+        const r = s.config.routines.find((x) => x.id === routineId);
+        if (!r) return;
+        r.lastRunAt = run.finishedAt;
+        r.lastRunStatus = run.status;
+        if (run.status === "success") r.lastSuccessAt = run.finishedAt;
+      });
+    }
+    return run;
+  };
+
+  try {
+    const plan = await planRoutine(routine, client, now);
+    await cacheFixedVideos(routineId, plan);
+
+    if (plan.blocking) {
+      return finish({
+        ...base,
+        finishedAt: new Date().toISOString(),
+        status: "partial",
+        videos: plan.videos,
+        ops: [],
+        warnings: [...plan.warnings, "Playlist left untouched until the required video is available."],
+        awaitingUpload: true,
+      });
+    }
+
+    if (!plan.videos.length) {
+      return finish({
+        ...base,
+        finishedAt: new Date().toISOString(),
+        status: "partial",
+        videos: [],
+        ops: [],
+        warnings: [...plan.warnings, "Nothing to publish: no videos resolved."],
+        awaitingUpload: true,
+      });
+    }
+
+    if (!client.canWrite) {
+      return finish({
+        ...base,
+        finishedAt: new Date().toISOString(),
+        status: "failed",
+        videos: plan.videos,
+        ops: [],
+        warnings: plan.warnings,
+        error:
+          "YouTube is connected read-only. Add YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET and YOUTUBE_REFRESH_TOKEN to let the agent write playlists.",
+      });
+    }
+
+    const ops: PlaylistOp[] = [];
+    const dailyKey = `${routine.id}:${plan.localDate}`;
+    let playlistId =
+      routine.playlistMode === "daily" ? store.createdPlaylists[dailyKey] : routine.playlistId;
+
+    let existing: PlaylistMeta | null = null;
+    if (playlistId) {
+      existing = await client.getPlaylist(playlistId);
+      if (!existing) playlistId = undefined;
+    }
+
+    if (!playlistId) {
+      if (dryRun) {
+        ops.push({ action: "create-playlist", title: plan.playlistTitle });
+      } else {
+        const created = await client.createPlaylist({
+          title: plan.playlistTitle,
+          description: plan.playlistDescription,
+          privacy: routine.privacy,
+        });
+        playlistId = created.id;
+        existing = created;
+        ops.push({ action: "create-playlist", title: plan.playlistTitle });
+        await mutateStore((s) => {
+          const r = s.config.routines.find((x) => x.id === routineId);
+          if (r) r.playlistId = created.id;
+          s.createdPlaylists[dailyKey] = created.id;
+        });
+      }
+    }
+
+    const current = playlistId && !dryRun ? await client.listPlaylistItems(playlistId) : [];
+    const desired = plan.videos.map((v) => v.videoId);
+    const { ops: diffOps, removals } = reconcile(current, desired);
+    ops.push(...diffOps);
+
+    // A scheduled job may retry several times a day; when nothing about the
+    // selection changed there is no reason to rewrite the playlist metadata.
+    const itemsChanged = diffOps.some((op) => op.action !== "keep");
+    if (!dryRun && playlistId && existing) {
+      const titleChanged = existing.title !== plan.playlistTitle;
+      const privacyChanged = existing.privacy !== routine.privacy;
+      if (titleChanged || privacyChanged || itemsChanged) {
+        await client.updatePlaylist({
+          playlistId,
+          title: plan.playlistTitle,
+          description: plan.playlistDescription,
+          privacy: routine.privacy,
+        });
+      }
+    }
+
+    if (!dryRun && playlistId) {
+      for (const item of removals) await client.removePlaylistItem(item.playlistItemId);
+
+      let live = await client.listPlaylistItems(playlistId);
+      for (let target = 0; target < desired.length; target += 1) {
+        const videoId = desired[target];
+        const at = live.findIndex((item, index) => index >= target && item.videoId === videoId);
+        if (at === -1) {
+          await client.addPlaylistItem(playlistId, videoId, target);
+        } else if (at !== target) {
+          await client.movePlaylistItem({
+            playlistItemId: live[at].playlistItemId,
+            playlistId,
+            videoId,
+            position: target,
+          });
+        } else {
+          continue;
+        }
+        live = await client.listPlaylistItems(playlistId);
+      }
+    }
+
+    const changed = ops.some((op) => op.action !== "keep");
+    const status: RunStatus = plan.warnings.length ? "partial" : "success";
+
+    return finish({
+      ...base,
+      finishedAt: new Date().toISOString(),
+      status,
+      playlistId,
+      playlistTitle: plan.playlistTitle,
+      playlistUrl: playlistId ? `https://www.youtube.com/playlist?list=${playlistId}` : undefined,
+      videos: plan.videos,
+      ops: changed ? ops : [{ action: "keep", title: "Already up to date" }],
+      warnings: plan.warnings,
+    });
+  } catch (error) {
+    return finish({
+      ...base,
+      finishedAt: new Date().toISOString(),
+      status: "failed",
+      videos: [],
+      ops: [],
+      warnings: [],
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+}

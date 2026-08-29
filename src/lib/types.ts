@@ -1,0 +1,166 @@
+export type Privacy = "public" | "unlisted" | "private";
+
+/** A channel we watch for freshly uploaded videos. */
+export type ChannelRef = {
+  channelId: string;
+  title: string;
+  handle?: string;
+  /** YouTube's per-channel "uploads" playlist, used to list recent videos cheaply. */
+  uploadsPlaylistId: string;
+  thumbnailUrl?: string;
+};
+
+export type VideoRef = {
+  videoId: string;
+  title: string;
+  channelTitle: string;
+  publishedAt: string;
+  thumbnailUrl?: string;
+  durationLabel?: string;
+};
+
+/**
+ * An ordered slot in a routine's playlist. A slot resolves to zero or more
+ * videos at run time: `fixed` always yields the same video, `latest` yields the
+ * newest uploads from a channel that pass the freshness and title filters.
+ */
+export type RoutineItem = FixedItem | LatestItem;
+
+export type FixedItem = {
+  id: string;
+  kind: "fixed";
+  label: string;
+  /** Empty until the user picks a video; the slot is then skipped. */
+  videoId: string;
+  /** Cached metadata so the UI stays useful without a network round trip. */
+  cached?: VideoRef;
+};
+
+export type LatestItem = {
+  id: string;
+  kind: "latest";
+  label: string;
+  channel: ChannelRef;
+  /** How many of the newest matching uploads to pull in. */
+  maxVideos: number;
+  /** Only consider uploads published within this many hours of the run. */
+  maxAgeHours: number;
+  /** Optional case-insensitive substring or /regex/ the title must match. */
+  titleFilter?: string;
+  /** Fail the run when no upload matches, instead of skipping the slot. */
+  required: boolean;
+};
+
+export type PlaylistMode = "rolling" | "daily";
+
+export type RoutineConfig = {
+  id: string;
+  name: string;
+  emoji: string;
+  enabled: boolean;
+  /** Local wall-clock time, "HH:MM". */
+  runAt: string;
+  timezone: string;
+  /** Language used for dates in the playlist title and description. */
+  locale: string;
+  playlistMode: PlaylistMode;
+  /** Target playlist for `rolling`; the most recent created one for `daily`. */
+  playlistId?: string;
+  titleTemplate: string;
+  descriptionTemplate: string;
+  privacy: Privacy;
+  items: RoutineItem[];
+  /**
+   * When a required slot has no upload yet, keep retrying every few minutes for
+   * this many hours instead of publishing an incomplete playlist.
+   */
+  retryWindowHours: number;
+  lastRunAt?: string;
+  lastRunStatus?: RunStatus;
+  /**
+   * When the playlist was last built completely. A build counts for a given
+   * scheduled slot only if it happened at or after that slot's time.
+   */
+  lastSuccessAt?: string;
+};
+
+export type RunStatus = "success" | "partial" | "failed";
+
+export type RunTrigger = "schedule" | "manual" | "cron";
+
+export type PlaylistOp = {
+  action: "create-playlist" | "add" | "remove" | "move" | "keep";
+  videoId?: string;
+  title?: string;
+  from?: number;
+  to?: number;
+};
+
+export type ResolvedSlot = {
+  itemId: string;
+  label: string;
+  kind: RoutineItem["kind"];
+  videos: VideoRef[];
+  warning?: string;
+};
+
+export type RoutinePlan = {
+  routineId: string;
+  routineName: string;
+  generatedAt: string;
+  localDate: string;
+  playlistTitle: string;
+  playlistDescription: string;
+  slots: ResolvedSlot[];
+  videos: VideoRef[];
+  warnings: string[];
+};
+
+export type Run = {
+  id: string;
+  routineId: string;
+  routineName: string;
+  startedAt: string;
+  finishedAt: string;
+  trigger: RunTrigger;
+  status: RunStatus;
+  dryRun: boolean;
+  playlistId?: string;
+  playlistTitle?: string;
+  playlistUrl?: string;
+  videos: VideoRef[];
+  ops: PlaylistOp[];
+  warnings: string[];
+  /** True when a required daily video had not been uploaded yet. */
+  awaitingUpload?: boolean;
+  error?: string;
+};
+
+export type AppConfig = {
+  routines: RoutineConfig[];
+};
+
+export type StoreShape = {
+  config: AppConfig;
+  runs: Run[];
+  /** Playlists the agent created, keyed by `${routineId}:${localDate}`. */
+  createdPlaylists: Record<string, string>;
+  simulated: SimulationState;
+};
+
+export type PlaylistItem = { playlistItemId: string; videoId: string };
+
+export type SimulatedPlaylist = {
+  id: string;
+  title: string;
+  description: string;
+  privacy: Privacy;
+  items: PlaylistItem[];
+};
+
+export type SimulationState = {
+  playlists: Record<string, SimulatedPlaylist>;
+};
+
+export type ReadSource = "api" | "feed";
+export type WriteTarget = "youtube" | "simulated";

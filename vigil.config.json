@@ -1,0 +1,110 @@
+{
+  "routines": [
+    {
+      "id": "morning",
+      "name": "Oração da Manhã",
+      "emoji": "sunrise",
+      "enabled": true,
+      "runAt": "05:45",
+      "timezone": "America/Sao_Paulo",
+      "locale": "pt-BR",
+      "playlistMode": "rolling",
+      "playlistId": "",
+      "titleTemplate": "Oração da Manhã — {date}",
+      "descriptionTemplate": "Montada automaticamente todas as manhãs.\n\n{tracklist}\n\nAtualizada em {timestamp}.",
+      "privacy": "unlisted",
+      "retryWindowHours": 4,
+      "items": [
+        {
+          "id": "morning-daily",
+          "kind": "latest",
+          "label": "Manhã de Luz de hoje",
+          "channel": {
+            "channelId": "UCCEa9iCV6pX3DhT0jEa78ZQ",
+            "uploadsPlaylistId": "UUCEa9iCV6pX3DhT0jEa78ZQ",
+            "title": "Educadora FM 90.9 de Jacarezinho-PR",
+            "handle": "@RadioEducadoradeJacarezinho",
+            "thumbnailUrl": "https://yt3.googleusercontent.com/ytc/AIdro_nOEinlbKNB1zVDEEkHu-mDb2s0CKnCiwkmxRuvRpPtmVU=s176-c-k-c0x00ffffff-no-rj"
+          },
+          "maxVideos": 1,
+          "maxAgeHours": 20,
+          "titleFilter": "manhã de luz",
+          "required": true
+        },
+        {
+          "id": "morning-fixed-1",
+          "kind": "fixed",
+          "label": "Couraça de São Patrício",
+          "videoId": "qHDPJxovEEU",
+          "cached": {
+            "videoId": "qHDPJxovEEU",
+            "title": "Oração da Couraça de São Patrício",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/qHDPJxovEEU/hqdefault.jpg"
+          }
+        },
+        {
+          "id": "morning-fixed-2",
+          "kind": "fixed",
+          "label": "Consagração a São José",
+          "videoId": "W6TYXyApVq8",
+          "cached": {
+            "videoId": "W6TYXyApVq8",
+            "title": "Consagração a São José",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/W6TYXyApVq8/hqdefault.jpg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "afternoon",
+      "name": "Oração da Tarde",
+      "emoji": "sun",
+      "enabled": true,
+      "runAt": "16:00",
+      "timezone": "America/Sao_Paulo",
+      "locale": "pt-BR",
+      "playlistMode": "rolling",
+      "playlistId": "",
+      "titleTemplate": "Oração da Tarde — {date}",
+      "descriptionTemplate": "Montada automaticamente com os vídeos publicados hoje.\n\n{tracklist}\n\nAtualizada em {timestamp}.",
+      "privacy": "unlisted",
+      "retryWindowHours": 4,
+      "items": [
+        {
+          "id": "afternoon-boa-noite",
+          "kind": "latest",
+          "label": "Boa noite, meu Jesus",
+          "channel": {
+            "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
+            "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",
+            "title": "Padre Alex Nogueira",
+            "handle": "@padrealexnogueira"
+          },
+          "maxVideos": 1,
+          "maxAgeHours": 8,
+          "titleFilter": "boa noite",
+          "required": true
+        },
+        {
+          "id": "afternoon-quaresma",
+          "kind": "latest",
+          "label": "Quaresma de São Miguel",
+          "channel": {
+            "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
+            "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",
+            "title": "Padre Alex Nogueira",
+            "handle": "@padrealexnogueira"
+          },
+          "maxVideos": 1,
+          "maxAgeHours": 22,
+          "titleFilter": "quaresma de são miguel",
+          "required": true
+        }
+      ]
+    }
+  ]
+}
