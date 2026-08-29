@@ -1,10 +1,19 @@
 import { syncRoutine } from "@/lib/agent";
 import { getStore } from "@/lib/store";
-import { lastOccurrence, localDateKey, nextOccurrence } from "@/lib/time";
+import { lastOccurrence, localDateKey, nextOccurrence, parseHhMm, zonedParts, zonedTimeToInstant } from "@/lib/time";
 import type { RoutineConfig, Run, RunTrigger } from "@/lib/types";
 
 const RETRY_INTERVAL_MS = 10 * 60_000;
 const TICK_MS = 60_000;
+
+function retryDeadlineMs(routine: RoutineConfig, due: Date): number {
+  if (routine.retryUntil) {
+    const { hour, minute } = parseHhMm(routine.retryUntil);
+    const day = zonedParts(due, routine.timezone);
+    return zonedTimeToInstant(routine.timezone, day.year, day.month, day.day, hour, minute).getTime();
+  }
+  return due.getTime() + routine.retryWindowHours * 3_600_000;
+}
 
 export type RoutineSchedule = {
   routineId: string;
@@ -40,7 +49,8 @@ export function evaluateRoutine(routine: RoutineConfig, now: Date = new Date()):
   }
 
   const elapsed = now.getTime() - due.getTime();
-  if (elapsed > routine.retryWindowHours * 3_600_000) {
+  const deadline = retryDeadlineMs(routine, due);
+  if (now.getTime() > deadline) {
     return {
       ...info,
       shouldRun: false,

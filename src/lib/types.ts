@@ -71,8 +71,12 @@ export type RoutineConfig = {
   privacy: Privacy;
   items: RoutineItem[];
   /**
-   * When a required slot has no upload yet, keep retrying every few minutes for
-   * this many hours instead of publishing an incomplete playlist.
+   * When a required slot has no upload yet, keep retrying every few minutes until
+   * this local wall-clock time on the same day (overrides retryWindowHours).
+   */
+  retryUntil?: string;
+  /**
+   * Fallback retry length in hours when retryUntil is not set.
    */
   retryWindowHours: number;
   lastRunAt?: string;
