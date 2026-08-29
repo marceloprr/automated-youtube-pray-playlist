@@ -165,6 +165,7 @@ export function RoutineEditor({ routine, timezones, open, onOpenChange, onSave }
         playlistId: draft.playlistId,
         titleTemplate: draft.titleTemplate,
         descriptionTemplate: draft.descriptionTemplate,
+        retryUntil: draft.retryUntil,
         retryWindowHours: draft.retryWindowHours,
         items: draft.items,
       });
@@ -435,18 +436,16 @@ export function RoutineEditor({ routine, timezones, open, onOpenChange, onSave }
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="retry">Keep retrying for (hours)</Label>
+                <Label htmlFor="retry-until">Keep retrying until</Label>
                 <Input
-                  id="retry"
-                  type="number"
-                  min={0}
-                  max={12}
-                  value={draft.retryWindowHours}
-                  onChange={(e) => update({ retryWindowHours: Number(e.target.value) })}
+                  id="retry-until"
+                  type="time"
+                  value={draft.retryUntil ?? ""}
+                  onChange={(e) => update({ retryUntil: e.target.value || undefined })}
                 />
                 <p className="text-xs text-muted-foreground">
                   If today&apos;s video is not up yet at build time, the agent checks again every 10
-                  minutes for this long before giving up.
+                  minutes until this time (your local routine timezone).
                 </p>
               </div>
             </TabsContent>

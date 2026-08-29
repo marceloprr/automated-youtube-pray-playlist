@@ -119,6 +119,11 @@ export function applyRoutinePatch(routine: RoutineConfig, raw: unknown): Routine
   if ("retryWindowHours" in patch) {
     next.retryWindowHours = num(patch.retryWindowHours, routine.retryWindowHours, 0, 12);
   }
+  if ("retryUntil" in patch) {
+    const value = str(patch.retryUntil, "", 5).trim();
+    if (!value) next.retryUntil = undefined;
+    else if (/^\d{1,2}:\d{2}$/.test(value)) next.retryUntil = value.padStart(5, "0");
+  }
   if ("items" in patch && Array.isArray(patch.items)) {
     const byId = new Map(routine.items.map((i) => [i.id, i]));
     const items = patch.items

@@ -57,6 +57,7 @@ export function exportableConfig(config: AppConfig) {
       titleTemplate: routine.titleTemplate,
       descriptionTemplate: routine.descriptionTemplate,
       privacy: routine.privacy,
+      retryUntil: routine.retryUntil,
       retryWindowHours: routine.retryWindowHours,
       items: routine.items,
     })),

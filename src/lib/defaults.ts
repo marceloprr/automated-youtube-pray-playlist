@@ -34,6 +34,7 @@ export const MORNING: RoutineConfig = {
   descriptionTemplate:
     "Montada automaticamente todas as manhãs.\n\n{tracklist}\n\nAtualizada em {timestamp}.",
   privacy: "unlisted",
+  retryUntil: "08:00",
   retryWindowHours: 4,
   items: [
     {
@@ -88,6 +89,7 @@ export const AFTERNOON: RoutineConfig = {
   descriptionTemplate:
     "Montada automaticamente com os vídeos publicados hoje.\n\n{tracklist}\n\nAtualizada em {timestamp}.",
   privacy: "unlisted",
+  retryUntil: "17:00",
   retryWindowHours: 4,
   items: [
     {
