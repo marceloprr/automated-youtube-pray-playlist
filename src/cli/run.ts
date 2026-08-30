@@ -84,6 +84,11 @@ function report(run: Run): void {
   if (run.error) console.log(`error     ${run.error}`);
 }
 
+function shouldNotify(run: Run): boolean {
+  if (run.status === "failed") return true;
+  return Boolean(run.changed);
+}
+
 async function main() {
   const options = parseArgs(process.argv.slice(2));
   const status = credentialStatus();
@@ -152,15 +157,18 @@ async function main() {
     );
   }
 
-  if (options.notify && runs.length > 0) {
+  const runsToNotify = runs.filter(shouldNotify);
+  if (options.notify && runsToNotify.length > 0) {
     const to = process.env.NOTIFY_EMAIL_TO?.trim();
     if (!to) {
       console.error("\nEmail skipped: set NOTIFY_EMAIL_TO.");
     } else {
-      const report = formatRunReport(runs);
+      const report = formatRunReport(runsToNotify);
       await sendEmail({ to, ...report });
       console.log(`\nemail     sent to ${to}`);
     }
+  } else if (options.notify && runs.length > 0 && runsToNotify.length === 0) {
+    console.log("\nemail     skipped (playlist already up to date)");
   }
 
   if (runs.some((run) => run.status === "failed")) process.exit(1);

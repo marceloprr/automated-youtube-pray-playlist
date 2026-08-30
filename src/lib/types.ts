@@ -146,6 +146,8 @@ export type Run = {
   warnings: string[];
   /** True when a required daily video had not been uploaded yet. */
   awaitingUpload?: boolean;
+  /** True when the playlist was created or its items/metadata were updated. */
+  changed?: boolean;
   error?: string;
 };
 
