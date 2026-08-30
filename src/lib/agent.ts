@@ -248,7 +248,12 @@ export async function syncRoutine(routineId: string, options: SyncOptions = {}):
         if (!r) return;
         r.lastRunAt = run.finishedAt;
         r.lastRunStatus = run.status;
-        if (run.status === "success") r.lastSuccessAt = run.finishedAt;
+        if (
+          run.status === "success" ||
+          (run.status === "partial" && !run.awaitingUpload && run.videos.length > 0)
+        ) {
+          r.lastSuccessAt = run.finishedAt;
+        }
       });
     }
     return run;
@@ -323,9 +328,35 @@ export async function syncRoutine(routineId: string, options: SyncOptions = {}):
     const { ops: diffOps, removals } = reconcile(current, desired);
     ops.push(...diffOps);
 
+    const itemsChanged = diffOps.some((op) => op.action !== "keep");
+    const metadataChanged = Boolean(
+      existing &&
+        (existing.title !== plan.playlistTitle || existing.privacy !== routine.privacy),
+    );
+    const playlistChanged =
+      itemsChanged ||
+      metadataChanged ||
+      ops.some((op) => op.action === "create-playlist");
+
+    if (!dryRun && playlistId && existing && !playlistChanged) {
+      const status: RunStatus = plan.blocking || plan.warnings.length ? "partial" : "success";
+      return finish({
+        ...base,
+        finishedAt: new Date().toISOString(),
+        status,
+        changed: false,
+        playlistId,
+        playlistTitle: plan.playlistTitle,
+        playlistUrl: `https://www.youtube.com/playlist?list=${playlistId}`,
+        videos: plan.videos,
+        ops: [{ action: "keep", title: "Already up to date" }],
+        warnings: publishWarnings,
+        awaitingUpload: plan.blocking,
+      });
+    }
+
     // A scheduled job may retry several times a day; when nothing about the
     // selection changed there is no reason to rewrite the playlist metadata.
-    const itemsChanged = diffOps.some((op) => op.action !== "keep");
     if (!dryRun && playlistId && existing) {
       const titleChanged = existing.title !== plan.playlistTitle;
       const privacyChanged = existing.privacy !== routine.privacy;
@@ -362,13 +393,14 @@ export async function syncRoutine(routineId: string, options: SyncOptions = {}):
       }
     }
 
-    const changed = ops.some((op) => op.action !== "keep");
+    const changed = playlistChanged;
     const status: RunStatus = plan.blocking || plan.warnings.length ? "partial" : "success";
 
     return finish({
       ...base,
       finishedAt: new Date().toISOString(),
       status,
+      changed,
       playlistId,
       playlistTitle: plan.playlistTitle,
       playlistUrl: playlistId ? `https://www.youtube.com/playlist?list=${playlistId}` : undefined,
