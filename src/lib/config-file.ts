@@ -40,6 +40,35 @@ export function loadConfigFile(): AppConfig | null {
   }
 }
 
+/** Overlay committed settings on top of locally stored runtime state. */
+export function mergeConfigWithStore(stored: AppConfig, fromFile: AppConfig): AppConfig {
+  const byId = new Map(stored.routines.map((routine) => [routine.id, routine]));
+  return {
+    routines: fromFile.routines.map((fileRoutine) => {
+      const saved = byId.get(fileRoutine.id);
+      if (!saved) return fileRoutine;
+
+      const items = fileRoutine.items.map((item) => {
+        const prev = saved.items.find((i) => i.id === item.id);
+        if (item.kind === "fixed" && prev?.kind === "fixed" && prev.cached?.videoId === item.videoId) {
+          return { ...item, cached: prev.cached };
+        }
+        return item;
+      });
+
+      return {
+        ...fileRoutine,
+        enabled: saved.enabled,
+        playlistId: saved.playlistId?.startsWith("PL") ? saved.playlistId : fileRoutine.playlistId,
+        items,
+        lastRunAt: saved.lastRunAt,
+        lastRunStatus: saved.lastRunStatus,
+        lastSuccessAt: saved.lastSuccessAt,
+      };
+    }),
+  };
+}
+
 /** The routines as they should be written back out for committing. */
 export function exportableConfig(config: AppConfig) {
   return {
@@ -48,6 +77,7 @@ export function exportableConfig(config: AppConfig) {
       name: routine.name,
       emoji: routine.emoji,
       enabled: routine.enabled,
+      weekdaysOnly: routine.weekdaysOnly,
       runAt: routine.runAt,
       timezone: routine.timezone,
       locale: routine.locale,

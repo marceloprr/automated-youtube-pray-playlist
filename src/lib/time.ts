@@ -72,6 +72,48 @@ export function localDateKey(date: Date, timeZone: string): string {
   return `${p.year}-${String(p.month).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`;
 }
 
+/** 0 = Sunday … 6 = Saturday, in the given IANA timezone. */
+export function weekdayIndex(date: Date, timeZone: string): number {
+  const short = new Intl.DateTimeFormat("en-US", { timeZone, weekday: "short" }).format(date);
+  return { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[short] ?? 0;
+}
+
+export function isWeekend(date: Date, timeZone: string): boolean {
+  const day = weekdayIndex(date, timeZone);
+  return day === 0 || day === 6;
+}
+
+/** Whether a routine or slot runs on this calendar day in the given timezone. */
+export function runsOnDay(
+  schedule: { weekdaysOnly?: boolean; weekendsOnly?: boolean },
+  timeZone: string,
+  now: Date = new Date(),
+): boolean {
+  const weekend = isWeekend(now, timeZone);
+  if (schedule.weekdaysOnly && weekend) return false;
+  if (schedule.weekendsOnly && !weekend) return false;
+  return true;
+}
+
+export function itemScheduleLabel(item: {
+  weekdaysOnly?: boolean;
+  weekendsOnly?: boolean;
+}): "Mon–Fri" | "Sat–Sun" | null {
+  if (item.weekendsOnly) return "Sat–Sun";
+  if (item.weekdaysOnly) return "Mon–Fri";
+  return null;
+}
+
+export function routineScheduleSummary(routine: {
+  runAt: string;
+  timezone: string;
+  weekdaysOnly?: boolean;
+}): string {
+  const place = routine.timezone.split("/").pop()?.replace(/_/g, " ") ?? routine.timezone;
+  const when = routine.weekdaysOnly ? `Weekdays at ${routine.runAt}` : `Every day at ${routine.runAt}`;
+  return `${when} · ${place}`;
+}
+
 export function parseHhMm(value: string): { hour: number; minute: number } {
   const match = /^(\d{1,2}):(\d{2})$/.exec(value.trim());
   if (!match) return { hour: 7, minute: 0 };

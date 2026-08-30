@@ -149,35 +149,65 @@ The agent refuses to run if a routine has no `playlistId`, rather than creating 
 deliberate: a scheduled job has nowhere to remember a newly created id, so it would make a fresh
 playlist every single day.
 
-#### Punctual builds (required for 8 AM / 5 PM deadlines)
+#### Punctual builds (required for 8 AM / 5 PM Eastern)
 
 **GitHub's built-in schedule is not punctual.** It routinely starts workflows late — sometimes by
 hours — and may deliver only one run from an entire cron window. That is fine as a backup, but it
-will not reliably have your morning playlist ready by 8 AM or the afternoon one by 5 PM.
+will not reliably have your morning playlist ready by **8 AM Eastern** or the afternoon one by
+**5 PM Eastern**.
 
-Use a free external cron service to **trigger the workflow on time** via the GitHub API. The workflow
-listens for `repository_dispatch` events named `morning` and `afternoon`.
+Routines in `vigil.config.json` use **`America/New_York`** (US Eastern Time). That zone observes
+daylight saving, so **8 AM and 5 PM stay the same on your clock** when DST starts or ends — you
+never need to adjust the times by hand.
 
-1. Create a [fine-grained personal access token](https://github.com/settings/tokens?type=beta) with
-   **Contents: Read**, **Metadata: Read**, and **Actions: Read and write** on this repository.
-2. Sign up at [cron-job.org](https://cron-job.org) (or any HTTP cron) and create **six** jobs.
-   Set the timezone to **UTC** and use **POST** with header
-   `Authorization: Bearer YOUR_TOKEN` and `Accept: application/vnd.github+json`.
-   URL: `https://api.github.com/repos/OWNER/REPO/dispatches`
-   Body (JSON): `{"event_type":"morning"}` or `{"event_type":"afternoon"}`.
+Use a free external cron service to **trigger the workflow on time** via the GitHub API. Each job
+calls `workflow_dispatch` with `routine` set to `morning` or `afternoon`.
 
-   | Job | Cron (UTC) | São Paulo | Purpose |
+1. Create a [fine-grained personal access token](https://github.com/settings/tokens?type=beta):
+   - **Repository access:** only `marceloprr/automated-youtube-pray-playlist` (or your fork)
+   - **Permissions:** **Actions: Read and write**, **Contents: Read**, **Metadata: Read**
+
+   Or a [classic token](https://github.com/settings/tokens) with the **`repo`** scope (works on
+   private repos; for a public repo, **`public_repo`** is enough).
+
+2. Test from PowerShell (workflow file must already be on `main`):
+
+   ```powershell
+   $token = "YOUR_TOKEN_HERE"
+   $headers = @{
+     Authorization = "Bearer $token"
+     Accept = "application/vnd.github+json"
+   }
+   $body = '{"ref":"main","inputs":{"routine":"morning"}}'
+   Invoke-RestMethod -Method POST `
+     -Uri "https://api.github.com/repos/marceloprr/automated-youtube-pray-playlist/actions/workflows/prayer-playlists.yml/dispatches" `
+     -Headers $headers -Body $body -ContentType "application/json"
+   ```
+
+   A **204 No Content** response means it worked — check the
+   [Actions tab](https://github.com/marceloprr/automated-youtube-pray-playlist/actions).
+
+3. Sign up at [cron-job.org](https://cron-job.org) and create **two** jobs (one per routine).
+   Set the job timezone to **`America/New_York`** (not UTC — this keeps 8 AM / 5 PM correct when
+   daylight saving ends). Method **POST**, headers:
+   `Authorization: Bearer YOUR_TOKEN`, `Accept: application/vnd.github+json`,
+   `Content-Type: application/json`.
+
+   **URL (both jobs):**
+   `https://api.github.com/repos/marceloprr/automated-youtube-pray-playlist/actions/workflows/prayer-playlists.yml/dispatches`
+
+   On the schedule screen, choose **Custom** and paste the crontab expression. Each job fires
+   every 15 minutes across the whole window, so you get automatic retries without separate jobs.
+
+   | Job | Crontab | Window (Eastern Time) | Body |
    | --- | --- | --- | --- |
-   | Morning start | `45 8 * * *` | 05:45 | First build attempt |
-   | Morning retry | `0 10 * * *` | 07:00 | Retry if today's video was not up yet |
-   | Morning last | `0 11 * * *` | 08:00 | Last attempt before the 8 AM deadline |
-   | Afternoon start | `0 19 * * *` | 16:00 | First build attempt |
-   | Afternoon retry | `30 19 * * *` | 16:30 | Retry |
-   | Afternoon last | `0 20 * * *` | 17:00 | Last attempt before the 5 PM deadline |
+   | Morning | `*/15 5-8 * * *` | 05:00 – 08:45 (first real attempt 05:45, deadline 08:00) | `{"ref":"main","inputs":{"routine":"morning"}}` |
+   | Afternoon | `*/15 16-17 * * *` | 16:00 – 17:45 (deadline 17:00 / 5 PM) | `{"ref":"main","inputs":{"routine":"afternoon"}}` |
 
-   Replace `OWNER/REPO` with your repository (e.g. `you/automated-youtube-pray-playlist`).
+   The first morning run at 05:00 ET may arrive before the radio episode is up; later attempts in
+   the same window pick it up. Rebuilding when nothing changed makes no YouTube writes.
 
-3. Leave the workflow's own `schedule:` lines in place — they run `--catch-up` once later in the
+4. Leave the workflow's own `schedule:` lines in place — they run `--catch-up` once later in the
    day if the external cron ever fails completely.
 
 If you need the tightest possible timing without relying on any third party, run Vigil on a machine
@@ -189,7 +219,8 @@ Things worth knowing about this setup:
 - **The built-in GitHub schedule is backup only.** Do not rely on it for morning or afternoon
   deadlines.
 - **Adjust the external cron table** if you change `runAt`, `retryUntil`, or `timezone` in
-  `vigil.config.json`.
+  `vigil.config.json`. Keep cron-job.org on **`America/New_York`** unless you change the config
+  timezone.
 - **GitHub disables scheduled workflows in a repository with no activity for 60 days.** It emails
   you first; re-enable it from the Actions tab or push any commit.
 - Actions minutes are unlimited on public repositories. On a private one the external cron uses

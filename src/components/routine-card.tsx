@@ -23,7 +23,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { VideoRow } from "@/components/video-row";
 import { adHocPlaylistUrl, playlistUrl as youtubePlaylistUrl } from "@/lib/links";
-import { formatRelative } from "@/lib/time";
+import { formatRelative, routineScheduleSummary, runsOnDay } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import type { RoutineConfig, RoutinePlan, Run } from "@/lib/types";
 import type { RoutineSchedule } from "@/lib/scheduler";
@@ -91,6 +91,14 @@ export function RoutineCard({
   // A simulated playlist has no page on YouTube, so only link out to a real one.
   const playlistUrl = youtubePlaylistUrl(routine.playlistId);
   const listenUrl = adHocPlaylistUrl((plan?.videos ?? []).map((v) => v.videoId));
+  const runsToday = runsOnDay(routine, routine.timezone);
+  const offToday = routine.enabled && !runsToday;
+  const offTodayLabel =
+    routine.id === "afternoon"
+      ? "No afternoon playlist today — weekdays only."
+      : routine.id === "morning"
+        ? "No morning playlist today — weekdays only."
+        : `No playlist today — weekdays only.`;
 
   return (
     <Card className="relative gap-0 overflow-hidden py-0">
@@ -104,8 +112,7 @@ export function RoutineCard({
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-lg leading-tight font-semibold">{routine.name}</h2>
             <p className="mt-0.5 text-sm text-muted-foreground">
-              Every day at <span className="font-medium text-foreground">{routine.runAt}</span> ·{" "}
-              {routine.timezone.split("/").pop()?.replace(/_/g, " ")}
+              {routineScheduleSummary(routine)}
             </p>
           </div>
           <Switch
@@ -117,91 +124,113 @@ export function RoutineCard({
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <StatusPill run={lastRun} />
+          {routine.weekdaysOnly && (
+            <Badge variant="outline" className="font-normal text-muted-foreground">
+              Mon–Fri
+            </Badge>
+          )}
           <Badge variant="outline" className="gap-1 font-normal text-muted-foreground">
             <Clock className="size-3" />
-            {routine.enabled && schedule
-              ? `Next ${formatRelative(schedule.nextRunAt)}`
-              : "Paused"}
+            {!routine.enabled
+              ? "Paused"
+              : offToday
+                ? "Off today"
+                : schedule
+                  ? `Next ${formatRelative(schedule.nextRunAt)}`
+                  : "—"}
           </Badge>
         </div>
+        {offToday && routine.id === "afternoon" && (
+          <p className="mt-2 text-xs text-muted-foreground">
+            Quaresma is included in the morning playlist on weekends instead.
+          </p>
+        )}
       </CardHeader>
 
       <Separator />
 
       <CardContent className="flex-1 px-5 py-4">
-        <div className="mb-2 flex items-baseline justify-between">
-          <h3 className="text-sm font-semibold">Today&apos;s playlist</h3>
-          <span className="text-xs text-muted-foreground">
-            {plan ? `${plan.videos.length} video${plan.videos.length === 1 ? "" : "s"}` : ""}
-          </span>
-        </div>
+        {offToday ? (
+          <div className="flex min-h-[8rem] flex-col items-center justify-center rounded-lg border border-dashed px-4 py-8 text-center">
+            <p className="text-sm text-muted-foreground">{offTodayLabel}</p>
+          </div>
+        ) : (
+          <>
+            <div className="mb-2 flex items-baseline justify-between">
+              <h3 className="text-sm font-semibold">Today&apos;s playlist</h3>
+              <span className="text-xs text-muted-foreground">
+                {plan ? `${plan.videos.length} video${plan.videos.length === 1 ? "" : "s"}` : ""}
+              </span>
+            </div>
 
-        {planLoading && !plan && (
-          <div className="space-y-3 py-2">
-            {[0, 1, 2].map((i) => (
-              <div key={i} className="flex gap-3">
-                <Skeleton className="h-12 w-[5.3rem] rounded-md" />
-                <div className="flex-1 space-y-2 py-1">
-                  <Skeleton className="h-3 w-4/5" />
-                  <Skeleton className="h-3 w-2/5" />
+            {planLoading && !plan && (
+              <div className="space-y-3 py-2">
+                {[0, 1, 2].map((i) => (
+                  <div key={i} className="flex gap-3">
+                    <Skeleton className="h-12 w-[5.3rem] rounded-md" />
+                    <div className="flex-1 space-y-2 py-1">
+                      <Skeleton className="h-3 w-4/5" />
+                      <Skeleton className="h-3 w-2/5" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {plan && (
+              <>
+                <p className="mb-3 truncate text-xs text-muted-foreground">{plan.playlistTitle}</p>
+                <ul className="-mx-2 space-y-0.5">
+                  {(() => {
+                    let position = 0;
+                    return plan.slots.flatMap((slot) => {
+                      if (!slot.videos.length) {
+                        return [
+                          <li
+                            key={slot.itemId}
+                            className="mx-2 flex items-center gap-2 rounded-lg border border-dashed px-3 py-3 text-xs text-muted-foreground"
+                          >
+                            <Clock className="size-3.5 shrink-0" />
+                            <span className="truncate">
+                              {slot.label}: {slot.warning ?? "nothing found yet"}
+                            </span>
+                          </li>,
+                        ];
+                      }
+                      return slot.videos.map((video) => (
+                        <VideoRow
+                          key={`${slot.itemId}-${video.videoId}`}
+                          video={video}
+                          index={position++}
+                          tag={slot.kind === "fixed" ? "Fixed" : slot.label}
+                          tone={slot.kind === "fixed" ? "fixed" : "daily"}
+                        />
+                      ));
+                    });
+                  })()}
+                </ul>
+              </>
+            )}
+
+            {plan && plan.warnings.length > 0 && showWarnings && (
+              <div className="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2.5">
+                <div className="flex items-start gap-2">
+                  <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                  <ul className="flex-1 space-y-1 text-xs text-amber-900 dark:text-amber-200">
+                    {plan.warnings.map((warning, index) => (
+                      <li key={`${routine.id}-warning-${index}`}>{warning}</li>
+                    ))}
+                  </ul>
+                  <button
+                    onClick={() => setShowWarnings(false)}
+                    className="text-xs text-amber-700/70 hover:underline dark:text-amber-300/70"
+                  >
+                    Hide
+                  </button>
                 </div>
               </div>
-            ))}
-          </div>
-        )}
-
-        {plan && (
-          <>
-            <p className="mb-3 truncate text-xs text-muted-foreground">{plan.playlistTitle}</p>
-            <ul className="-mx-2 space-y-0.5">
-              {(() => {
-                let position = 0;
-                return plan.slots.flatMap((slot) => {
-                  if (!slot.videos.length) {
-                    return [
-                      <li
-                        key={slot.itemId}
-                        className="mx-2 flex items-center gap-2 rounded-lg border border-dashed px-3 py-3 text-xs text-muted-foreground"
-                      >
-                        <Clock className="size-3.5 shrink-0" />
-                        <span className="truncate">
-                          {slot.label}: {slot.warning ?? "nothing found yet"}
-                        </span>
-                      </li>,
-                    ];
-                  }
-                  return slot.videos.map((video) => (
-                    <VideoRow
-                      key={`${slot.itemId}-${video.videoId}`}
-                      video={video}
-                      index={position++}
-                      tag={slot.kind === "fixed" ? "Fixed" : slot.label}
-                      tone={slot.kind === "fixed" ? "fixed" : "daily"}
-                    />
-                  ));
-                });
-              })()}
-            </ul>
+            )}
           </>
-        )}
-
-        {plan && plan.warnings.length > 0 && showWarnings && (
-          <div className="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2.5">
-            <div className="flex items-start gap-2">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
-              <ul className="flex-1 space-y-1 text-xs text-amber-900 dark:text-amber-200">
-                {plan.warnings.map((warning, index) => (
-                  <li key={`${routine.id}-warning-${index}`}>{warning}</li>
-                ))}
-              </ul>
-              <button
-                onClick={() => setShowWarnings(false)}
-                className="text-xs text-amber-700/70 hover:underline dark:text-amber-300/70"
-              >
-                Hide
-              </button>
-            </div>
-          </div>
         )}
       </CardContent>
 
@@ -219,11 +248,11 @@ export function RoutineCard({
             Listen
           </Button>
         )}
-        <Button variant="ghost" size="sm" onClick={onRun} disabled={busy}>
+        <Button variant="ghost" size="sm" onClick={onRun} disabled={busy || offToday}>
           {busy ? <Loader2 className="size-4 animate-spin" /> : <RotateCw className="size-4" />}
           Build now
         </Button>
-        <Button variant="ghost" size="sm" onClick={onRefresh} disabled={planLoading}>
+        <Button variant="ghost" size="sm" onClick={onRefresh} disabled={planLoading || offToday}>
           <RefreshCw className={cn("size-4", planLoading && "animate-spin")} />
           <span className="hidden sm:inline">Preview</span>
         </Button>
