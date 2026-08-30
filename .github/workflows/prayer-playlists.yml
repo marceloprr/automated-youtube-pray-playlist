@@ -1,21 +1,21 @@
 name: Build prayer playlists
 
-# Times are UTC. São Paulo is UTC-3 all year (Brazil no longer observes DST).
-# Morning runs at 05:45 local (08:45 UTC) with retries until 08:00.
-# Afternoon runs at 16:00 local (19:00 UTC) with retries until 17:00.
+# Punctual builds need an EXTERNAL cron (cron-job.org, etc.) that calls
+# repository_dispatch — see README. GitHub's own `schedule` is best-effort and
+# often fires once, hours late; the schedule lines below are backups only.
 #
-# GitHub only runs scheduled workflows on a best-effort basis and often starts
-# them late, so each routine gets a window of attempts rather than one shot.
-# The agent itself decides whether a routine is actually due, and a rebuild
-# that changes nothing makes no writes, so the extra attempts are harmless.
+# Deadlines (America/Sao_Paulo, UTC-3): morning by 08:00, afternoon by 17:00.
+# External cron should fire at runAt and a few retries before each deadline.
 on:
+  repository_dispatch:
+    types: [morning, afternoon]
   schedule:
-    - cron: "*/15 8-11 * * *" # morning, 05:00-08:59 in São Paulo
-    - cron: "*/15 19-20 * * *" # afternoon, 16:00-17:59 in São Paulo
+    - cron: "0 12 * * *" # 09:00 SP — backup if external cron missed morning
+    - cron: "0 23 * * *" # 20:00 SP — backup if external cron missed afternoon
   workflow_dispatch:
     inputs:
       routine:
-        description: "Routine to build (leave empty to build whatever is due)"
+        description: "Routine to build (leave empty to build both)"
         required: false
         type: choice
         options: ["", "morning", "afternoon"]
@@ -37,6 +37,11 @@ jobs:
           node-version: 22
           cache: npm
 
+      - uses: actions/cache@v4
+        with:
+          path: data
+          key: vigil-store-${{ runner.os }}
+
       - run: npm ci
 
       - name: Build playlists
@@ -53,8 +58,12 @@ jobs:
           NOTIFY_EMAIL_FROM: ${{ secrets.NOTIFY_EMAIL_FROM }}
           NOTIFY_EMAIL_FROM_NAME: Vigil-Mail
         run: |
-          if [ -n "${{ inputs.routine }}" ]; then
+          if [ "${{ github.event_name }}" = "repository_dispatch" ]; then
+            npm run agent -- --routine "${{ github.event.action }}"
+          elif [ -n "${{ inputs.routine }}" ]; then
             npm run agent -- --routine "${{ inputs.routine }}"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            npm run agent -- --routine morning --routine afternoon
           else
-            npm run agent -- --due
+            npm run agent -- --catch-up
           fi
