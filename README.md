@@ -129,7 +129,7 @@ GitHub will ask for a password when you push. It means a
 
 ### On GitHub Actions, with nothing to host
 
-`.github/workflows/prayer-playlists.yml` runs the agent on a schedule with no server involved. It
+`.github/workflows/prayer-playlists.yml` runs the agent with no server involved. It
 works because the agent needs no database of its own once the playlists already exist: it reads the
 settings from `vigil.config.json` in the repository and reconciles the playlists named there from
 scratch on every run.
@@ -149,19 +149,51 @@ The agent refuses to run if a routine has no `playlistId`, rather than creating 
 deliberate: a scheduled job has nowhere to remember a newly created id, so it would make a fresh
 playlist every single day.
 
+#### Punctual builds (required for 8 AM / 5 PM deadlines)
+
+**GitHub's built-in schedule is not punctual.** It routinely starts workflows late — sometimes by
+hours — and may deliver only one run from an entire cron window. That is fine as a backup, but it
+will not reliably have your morning playlist ready by 8 AM or the afternoon one by 5 PM.
+
+Use a free external cron service to **trigger the workflow on time** via the GitHub API. The workflow
+listens for `repository_dispatch` events named `morning` and `afternoon`.
+
+1. Create a [fine-grained personal access token](https://github.com/settings/tokens?type=beta) with
+   **Contents: Read**, **Metadata: Read**, and **Actions: Read and write** on this repository.
+2. Sign up at [cron-job.org](https://cron-job.org) (or any HTTP cron) and create **six** jobs.
+   Set the timezone to **UTC** and use **POST** with header
+   `Authorization: Bearer YOUR_TOKEN` and `Accept: application/vnd.github+json`.
+   URL: `https://api.github.com/repos/OWNER/REPO/dispatches`
+   Body (JSON): `{"event_type":"morning"}` or `{"event_type":"afternoon"}`.
+
+   | Job | Cron (UTC) | São Paulo | Purpose |
+   | --- | --- | --- | --- |
+   | Morning start | `45 8 * * *` | 05:45 | First build attempt |
+   | Morning retry | `0 10 * * *` | 07:00 | Retry if today's video was not up yet |
+   | Morning last | `0 11 * * *` | 08:00 | Last attempt before the 8 AM deadline |
+   | Afternoon start | `0 19 * * *` | 16:00 | First build attempt |
+   | Afternoon retry | `30 19 * * *` | 16:30 | Retry |
+   | Afternoon last | `0 20 * * *` | 17:00 | Last attempt before the 5 PM deadline |
+
+   Replace `OWNER/REPO` with your repository (e.g. `you/automated-youtube-pray-playlist`).
+
+3. Leave the workflow's own `schedule:` lines in place — they run `--catch-up` once later in the
+   day if the external cron ever fails completely.
+
+If you need the tightest possible timing without relying on any third party, run Vigil on a machine
+that stays on (see below) — its built-in scheduler ticks every minute and respects your
+`runAt` / `retryUntil` windows exactly.
+
 Things worth knowing about this setup:
 
-- **Scheduled workflows are not punctual.** GitHub runs them on a best-effort basis and routinely
-  starts them late, sometimes by half an hour, and occasionally skips one. The workflow therefore
-  fires every fifteen minutes across a window after each routine's time, and the agent decides for
-  itself whether it is due. Rebuilding when nothing changed makes no API writes, so the extra
-  attempts cost nothing.
-- **The cron windows are in UTC** and assume São Paulo time. If you change a routine's `runAt` or
-  `timezone`, adjust the two `cron:` lines to match.
+- **The built-in GitHub schedule is backup only.** Do not rely on it for morning or afternoon
+  deadlines.
+- **Adjust the external cron table** if you change `runAt`, `retryUntil`, or `timezone` in
+  `vigil.config.json`.
 - **GitHub disables scheduled workflows in a repository with no activity for 60 days.** It emails
   you first; re-enable it from the Actions tab or push any commit.
-- Actions minutes are unlimited on public repositories. On a private one this uses roughly 25
-  minutes a day out of the 2,000 free monthly minutes.
+- Actions minutes are unlimited on public repositories. On a private one the external cron uses
+  roughly 2–3 minutes a day out of the 2,000 free monthly minutes.
 
 ### On a machine that stays on
 

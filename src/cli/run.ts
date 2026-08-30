@@ -11,7 +11,7 @@ import { CONFIG_FILE } from "@/lib/config-file";
 import { formatRunReport } from "@/lib/run-report";
 import { emailConfigured, sendEmail } from "@/lib/send-email";
 import { getStore } from "@/lib/store";
-import { runDueRoutines } from "@/lib/scheduler";
+import { runCatchUpRoutines, runDueRoutines } from "@/lib/scheduler";
 import type { RoutineSchedule } from "@/lib/scheduler";
 import type { Run } from "@/lib/types";
 import { credentialStatus } from "@/lib/youtube";
@@ -19,6 +19,7 @@ import { credentialStatus } from "@/lib/youtube";
 type Options = {
   routineIds: string[];
   due: boolean;
+  catchUp: boolean;
   dryRun: boolean;
   allowCreate: boolean;
   notify: boolean;
@@ -30,6 +31,7 @@ function parseArgs(argv: string[]): Options {
   const options: Options = {
     routineIds: [],
     due: false,
+    catchUp: false,
     dryRun: false,
     allowCreate: false,
     notify: false,
@@ -38,6 +40,7 @@ function parseArgs(argv: string[]): Options {
     const arg = argv[i];
     if (arg === "--routine" || arg === "-r") options.routineIds.push(argv[++i] ?? "");
     else if (arg === "--due") options.due = true;
+    else if (arg === "--catch-up") options.catchUp = true;
     else if (arg === "--dry-run") options.dryRun = true;
     else if (arg === "--allow-create") options.allowCreate = true;
     else if (arg === "--notify") notify = true;
@@ -50,6 +53,7 @@ function parseArgs(argv: string[]): Options {
           "",
           "  -r, --routine <id>  Build this routine now (repeatable)",
           "      --due           Build only the routines whose time has come",
+          "      --catch-up      Build today's routines even if the retry window passed",
           "      --dry-run       Report what would change without writing",
           "      --allow-create  Permit creating a playlist that does not exist yet",
           "      --notify        Send NOTIFY_EMAIL_TO after the run (also auto when env is set)",
@@ -60,7 +64,7 @@ function parseArgs(argv: string[]): Options {
       process.exit(0);
     }
   }
-  if (!options.routineIds.length && !options.due) options.due = true;
+  if (!options.routineIds.length && !options.due && !options.catchUp) options.due = true;
   options.notify = notify ?? emailConfigured();
   return options;
 }
@@ -94,7 +98,7 @@ async function main() {
     // so a scheduled job would make a brand new playlist on every single run.
     const missing = store.config.routines
       .filter((r) => r.enabled && !r.playlistId)
-      .filter((r) => options.due || options.routineIds.includes(r.id));
+      .filter((r) => options.due || options.catchUp || options.routineIds.includes(r.id));
     if (missing.length) {
       console.error(
         `\nNo playlist id set for: ${missing.map((r) => r.id).join(", ")}.\n` +
@@ -107,7 +111,12 @@ async function main() {
 
   const runs: Run[] = [];
   const skipped: RoutineSchedule[] = [];
-  if (options.due) {
+  if (options.catchUp) {
+    const result = await runCatchUpRoutines("cron");
+    runs.push(...result.ran);
+    skipped.push(...result.skipped);
+    for (const skip of result.skipped) console.log(`skipped   ${skip.routineId} — ${skip.reason}`);
+  } else if (options.due) {
     const result = await runDueRoutines("cron");
     runs.push(...result.ran);
     skipped.push(...result.skipped);

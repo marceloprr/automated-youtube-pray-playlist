@@ -24,7 +24,11 @@ export type RoutineSchedule = {
   reason: string;
 };
 
-export function evaluateRoutine(routine: RoutineConfig, now: Date = new Date()): RoutineSchedule {
+export function evaluateRoutine(
+  routine: RoutineConfig,
+  now: Date = new Date(),
+  options?: { catchUp?: boolean },
+): RoutineSchedule {
   const due = lastOccurrence(routine.runAt, routine.timezone, now);
   const next = nextOccurrence(routine.runAt, routine.timezone, now);
   const info = {
@@ -49,13 +53,17 @@ export function evaluateRoutine(routine: RoutineConfig, now: Date = new Date()):
   }
 
   const elapsed = now.getTime() - due.getTime();
-  const deadline = retryDeadlineMs(routine, due);
-  if (now.getTime() > deadline) {
-    return {
-      ...info,
-      shouldRun: false,
-      reason: dueIsToday ? "Missed today's window" : "Scheduled for later today",
-    };
+  if (!options?.catchUp) {
+    const deadline = retryDeadlineMs(routine, due);
+    if (now.getTime() > deadline) {
+      return {
+        ...info,
+        shouldRun: false,
+        reason: dueIsToday ? "Missed today's window" : "Scheduled for later today",
+      };
+    }
+  } else if (!dueIsToday) {
+    return { ...info, shouldRun: false, reason: "Scheduled for later today" };
   }
 
   const lastAttempt = routine.lastRunAt ? new Date(routine.lastRunAt).getTime() : 0;
@@ -75,16 +83,17 @@ export async function getSchedules(now: Date = new Date()): Promise<RoutineSched
   return store.config.routines.map((r) => evaluateRoutine(r, now));
 }
 
-export async function runDueRoutines(
-  trigger: RunTrigger = "schedule",
-  now: Date = new Date(),
+async function runMatchingRoutines(
+  trigger: RunTrigger,
+  now: Date,
+  match: (routine: RoutineConfig) => RoutineSchedule,
 ): Promise<{ ran: Run[]; skipped: RoutineSchedule[] }> {
   const store = await getStore();
   const ran: Run[] = [];
   const skipped: RoutineSchedule[] = [];
 
   for (const routine of [...store.config.routines]) {
-    const schedule = evaluateRoutine(routine, now);
+    const schedule = match(routine);
     if (!schedule.shouldRun) {
       skipped.push(schedule);
       continue;
@@ -93,6 +102,21 @@ export async function runDueRoutines(
   }
 
   return { ran, skipped };
+}
+
+export async function runDueRoutines(
+  trigger: RunTrigger = "schedule",
+  now: Date = new Date(),
+): Promise<{ ran: Run[]; skipped: RoutineSchedule[] }> {
+  return runMatchingRoutines(trigger, now, (routine) => evaluateRoutine(routine, now));
+}
+
+/** Like `--due`, but keeps trying until each routine succeeds today — for delayed CI. */
+export async function runCatchUpRoutines(
+  trigger: RunTrigger = "schedule",
+  now: Date = new Date(),
+): Promise<{ ran: Run[]; skipped: RoutineSchedule[] }> {
+  return runMatchingRoutines(trigger, now, (routine) => evaluateRoutine(routine, now, { catchUp: true }));
 }
 
 const globalRef = globalThis as typeof globalThis & { __prayerTimer?: NodeJS.Timeout };
