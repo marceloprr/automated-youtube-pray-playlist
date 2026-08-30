@@ -1,6 +1,6 @@
 import type { AppConfig, ChannelRef, RoutineConfig } from "@/lib/types";
 
-export const DEFAULT_TIMEZONE = process.env.PRAYER_TIMEZONE || "America/Sao_Paulo";
+export const DEFAULT_TIMEZONE = process.env.PRAYER_TIMEZONE || "America/New_York";
 export const DEFAULT_LOCALE = process.env.PRAYER_LOCALE || "pt-BR";
 
 /** Rádio Educadora FM 90.9, Jacarezinho-PR — airs "Manhã de Luz" every day. */
@@ -51,6 +51,7 @@ export const MORNING: RoutineConfig = {
       id: "morning-fixed-1",
       kind: "fixed",
       label: "Couraça de São Patrício",
+      weekdaysOnly: true,
       videoId: "qHDPJxovEEU",
       cached: {
         videoId: "qHDPJxovEEU",
@@ -64,6 +65,7 @@ export const MORNING: RoutineConfig = {
       id: "morning-fixed-2",
       kind: "fixed",
       label: "Consagração a São José",
+      weekdaysOnly: true,
       videoId: "W6TYXyApVq8",
       cached: {
         videoId: "W6TYXyApVq8",
@@ -73,6 +75,17 @@ export const MORNING: RoutineConfig = {
         thumbnailUrl: "https://i.ytimg.com/vi/W6TYXyApVq8/mqdefault.jpg",
       },
     },
+    {
+      id: "morning-quaresma",
+      kind: "latest",
+      label: "Quaresma de São Miguel",
+      weekendsOnly: true,
+      channel: PADRE_ALEX,
+      maxVideos: 1,
+      maxAgeHours: 22,
+      titleFilter: "quaresma de são miguel",
+      required: true,
+    },
   ],
 };
 
@@ -81,6 +94,7 @@ export const AFTERNOON: RoutineConfig = {
   name: "Oração da Tarde",
   emoji: "sun",
   enabled: true,
+  weekdaysOnly: true,
   runAt: "16:00",
   timezone: DEFAULT_TIMEZONE,
   locale: DEFAULT_LOCALE,
@@ -96,6 +110,7 @@ export const AFTERNOON: RoutineConfig = {
       id: "afternoon-boa-noite",
       kind: "latest",
       label: "Boa noite, meu Jesus",
+      weekdaysOnly: true,
       channel: PADRE_ALEX,
       maxVideos: 1,
       // Goes up around 15:45 in São Paulo, so a short window cannot reach
@@ -108,6 +123,7 @@ export const AFTERNOON: RoutineConfig = {
       id: "afternoon-quaresma",
       kind: "latest",
       label: "Quaresma de São Miguel",
+      weekdaysOnly: true,
       channel: PADRE_ALEX,
       maxVideos: 1,
       // Published just after midnight, so it is already ~16h old by 16:00.

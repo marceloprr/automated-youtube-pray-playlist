@@ -28,7 +28,7 @@ export async function fetchState(): Promise<AppState> {
 
 export async function fetchPlan(routineId: string): Promise<RoutinePlan> {
   const body = await parse<{ plan: RoutinePlan }>(
-    await fetch(`/api/routines/${routineId}/plan`, { cache: "no-store" }),
+    await fetch(`/api/plan/${routineId}`, { cache: "no-store" }),
   );
   return body.plan;
 }
@@ -49,7 +49,7 @@ export async function patchRoutine(
 
 export async function runRoutine(routineId: string, dryRun = false): Promise<Run> {
   const body = await parse<{ run: Run }>(
-    await fetch(`/api/routines/${routineId}/run`, {
+    await fetch(`/api/run/${routineId}`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ dryRun }),

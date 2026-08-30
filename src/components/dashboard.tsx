@@ -11,6 +11,7 @@ import { RunLog } from "@/components/run-log";
 import { fetchPlan, fetchState, patchRoutine, runRoutine } from "@/lib/client";
 import type { AppState } from "@/lib/client";
 import type { RoutineConfig, RoutinePlan } from "@/lib/types";
+import { runsOnDay } from "@/lib/time";
 
 const WRITE_LABEL = {
   youtube: {
@@ -54,22 +55,30 @@ export function Dashboard() {
     }
   }, []);
 
-  const loadPlan = useCallback(async (routineId: string) => {
-    setPlanLoading((p) => ({ ...p, [routineId]: true }));
+  const loadPlan = useCallback(async (routine: RoutineConfig) => {
+    if (!routine.enabled || !runsOnDay(routine, routine.timezone)) {
+      setPlans((p) => {
+        const next = { ...p };
+        delete next[routine.id];
+        return next;
+      });
+      return;
+    }
+    setPlanLoading((p) => ({ ...p, [routine.id]: true }));
     try {
-      const plan = await fetchPlan(routineId);
-      if (mounted.current) setPlans((p) => ({ ...p, [routineId]: plan }));
+      const plan = await fetchPlan(routine.id);
+      if (mounted.current) setPlans((p) => ({ ...p, [routine.id]: plan }));
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not build the preview");
     } finally {
-      if (mounted.current) setPlanLoading((p) => ({ ...p, [routineId]: false }));
+      if (mounted.current) setPlanLoading((p) => ({ ...p, [routine.id]: false }));
     }
   }, []);
 
   useEffect(() => {
     void (async () => {
       const next = await loadState();
-      if (next) for (const routine of next.routines) void loadPlan(routine.id);
+      if (next) for (const routine of next.routines) void loadPlan(routine);
     })();
   }, [loadState, loadPlan]);
 
@@ -84,7 +93,7 @@ export function Dashboard() {
       setState((s) =>
         s ? { ...s, routines: s.routines.map((r) => (r.id === routineId ? routine : r)) } : s,
       );
-      await Promise.all([loadState(), loadPlan(routineId)]);
+      await Promise.all([loadState(), loadPlan(routine)]);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not save");
       throw e;
@@ -104,7 +113,9 @@ export function Dashboard() {
       } else {
         toast.error(`${run.routineName} failed`, { description: run.error });
       }
-      await Promise.all([loadState(), loadPlan(routineId)]);
+      const next = await loadState();
+      const routine = next?.routines.find((r) => r.id === routineId);
+      if (routine) await loadPlan(routine);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "The build failed");
     } finally {
@@ -172,7 +183,10 @@ export function Dashboard() {
               busy={Boolean(busy[routine.id])}
               onToggle={(enabled) => void savePatch(routine.id, { enabled })}
               onRun={() => void build(routine.id)}
-              onRefresh={() => void loadPlan(routine.id)}
+              onRefresh={() => {
+                const current = state.routines.find((r) => r.id === routine.id);
+                if (current) void loadPlan(current);
+              }}
               onEdit={() => setEditing(routine.id)}
             />
           ))}
@@ -184,7 +198,7 @@ export function Dashboard() {
             state={state}
             onChanged={async () => {
               await loadState();
-              await Promise.all(state.routines.map((r) => loadPlan(r.id)));
+              await Promise.all(state.routines.map((r) => loadPlan(r)));
             }}
           />
         </section>

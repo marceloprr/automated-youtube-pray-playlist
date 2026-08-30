@@ -24,7 +24,12 @@ export type VideoRef = {
  * videos at run time: `fixed` always yields the same video, `latest` yields the
  * newest uploads from a channel that pass the freshness and title filters.
  */
-export type RoutineItem = FixedItem | LatestItem;
+type ItemSchedule = {
+  /** When true, this slot is skipped on Saturday and Sunday in the routine timezone. */
+  weekdaysOnly?: boolean;
+  /** When true, this slot runs only on Saturday and Sunday. */
+  weekendsOnly?: boolean;
+};
 
 export type FixedItem = {
   id: string;
@@ -34,7 +39,7 @@ export type FixedItem = {
   videoId: string;
   /** Cached metadata so the UI stays useful without a network round trip. */
   cached?: VideoRef;
-};
+} & ItemSchedule;
 
 export type LatestItem = {
   id: string;
@@ -49,7 +54,9 @@ export type LatestItem = {
   titleFilter?: string;
   /** Fail the run when no upload matches, instead of skipping the slot. */
   required: boolean;
-};
+} & ItemSchedule;
+
+export type RoutineItem = FixedItem | LatestItem;
 
 export type PlaylistMode = "rolling" | "daily";
 
@@ -70,6 +77,8 @@ export type RoutineConfig = {
   descriptionTemplate: string;
   privacy: Privacy;
   items: RoutineItem[];
+  /** When true, the whole routine is skipped on Saturday and Sunday. */
+  weekdaysOnly?: boolean;
   /**
    * When a required slot has no upload yet, keep retrying every few minutes until
    * this local wall-clock time on the same day (overrides retryWindowHours).

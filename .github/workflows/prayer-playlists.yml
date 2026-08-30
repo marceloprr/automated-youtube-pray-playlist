@@ -1,17 +1,17 @@
 name: Build prayer playlists
 
 # Punctual builds need an EXTERNAL cron (cron-job.org, etc.) that calls
-# repository_dispatch — see README. GitHub's own `schedule` is best-effort and
+# workflow_dispatch — see README. GitHub's own `schedule` is best-effort and
 # often fires once, hours late; the schedule lines below are backups only.
 #
-# Deadlines (America/Sao_Paulo, UTC-3): morning by 08:00, afternoon by 17:00.
-# External cron should fire at runAt and a few retries before each deadline.
+# Deadlines (America/New_York, Eastern Time): morning by 08:00, afternoon by 17:00.
+# External cron should use the same timezone so DST is handled automatically.
 on:
   repository_dispatch:
     types: [morning, afternoon]
   schedule:
-    - cron: "0 12 * * *" # 09:00 SP — backup if external cron missed morning
-    - cron: "0 23 * * *" # 20:00 SP — backup if external cron missed afternoon
+    - cron: "0 12,13 * * *" # ~08:00–09:00 ET — backup if external cron missed morning
+    - cron: "0 1,2 * * *" # ~20:00–21:00 ET — backup if external cron missed afternoon
   workflow_dispatch:
     inputs:
       routine:

@@ -49,6 +49,20 @@ function newId() {
   return `item_${Math.random().toString(36).slice(2, 9)}`;
 }
 
+type ItemScheduleMode = "always" | "weekdays" | "weekends";
+
+function itemScheduleMode(item: RoutineItem): ItemScheduleMode {
+  if (item.weekendsOnly) return "weekends";
+  if (item.weekdaysOnly) return "weekdays";
+  return "always";
+}
+
+function schedulePatch(mode: ItemScheduleMode): Pick<RoutineItem, "weekdaysOnly" | "weekendsOnly"> {
+  if (mode === "weekdays") return { weekdaysOnly: true, weekendsOnly: undefined };
+  if (mode === "weekends") return { weekdaysOnly: undefined, weekendsOnly: true };
+  return { weekdaysOnly: undefined, weekendsOnly: undefined };
+}
+
 function extractVideoId(value: string): string {
   const trimmed = value.trim();
   return /(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{6,})/.exec(trimmed)?.[1] ?? trimmed;
@@ -167,6 +181,7 @@ export function RoutineEditor({ routine, timezones, open, onOpenChange, onSave }
         descriptionTemplate: draft.descriptionTemplate,
         retryUntil: draft.retryUntil,
         retryWindowHours: draft.retryWindowHours,
+        weekdaysOnly: draft.weekdaysOnly ? true : false,
         items: draft.items,
       });
       onOpenChange(false);
@@ -212,10 +227,15 @@ export function RoutineEditor({ routine, timezones, open, onOpenChange, onSave }
                 <div key={item.id} className="rounded-xl border bg-card p-4">
                   <div className="flex items-start gap-2">
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <Badge variant={item.kind === "latest" ? "default" : "secondary"}>
                           {item.kind === "latest" ? "Daily" : "Fixed"}
                         </Badge>
+                        {itemScheduleMode(item) !== "always" && (
+                          <Badge variant="outline" className="font-normal">
+                            {itemScheduleMode(item) === "weekdays" ? "Mon–Fri" : "Sat–Sun"}
+                          </Badge>
+                        )}
                         <Input
                           value={item.label}
                           onChange={(e) => updateItem(item.id, { label: e.target.value })}
@@ -262,20 +282,40 @@ export function RoutineEditor({ routine, timezones, open, onOpenChange, onSave }
                   </div>
 
                   {item.kind === "fixed" && (
-                    <div className="mt-3 space-y-1.5 border-t pt-3">
-                      <Label className="text-xs">Video link or ID</Label>
-                      <Input
-                        value={item.videoId}
-                        placeholder="https://www.youtube.com/watch?v=…"
-                        onChange={(e) =>
-                          updateItem(item.id, {
-                            videoId: extractVideoId(e.target.value),
-                            cached: undefined,
-                          })
-                        }
-                        onBlur={() => void lookupFixed(item.id)}
-                        className="h-9"
-                      />
+                    <div className="mt-3 space-y-3 border-t pt-3">
+                      <div className="space-y-1.5">
+                        <Label className="text-xs">Video link or ID</Label>
+                        <Input
+                          value={item.videoId}
+                          placeholder="https://www.youtube.com/watch?v=…"
+                          onChange={(e) =>
+                            updateItem(item.id, {
+                              videoId: extractVideoId(e.target.value),
+                              cached: undefined,
+                            })
+                          }
+                          onBlur={() => void lookupFixed(item.id)}
+                          className="h-9"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label className="text-xs">Runs on</Label>
+                        <Select
+                          value={itemScheduleMode(item)}
+                          onValueChange={(value) =>
+                            updateItem(item.id, schedulePatch(value as ItemScheduleMode))
+                          }
+                        >
+                          <SelectTrigger className="h-9 w-full">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="always">Every day</SelectItem>
+                            <SelectItem value="weekdays">Weekdays only (Mon–Fri)</SelectItem>
+                            <SelectItem value="weekends">Weekends only (Sat–Sun)</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
                     </div>
                   )}
 
@@ -321,6 +361,24 @@ export function RoutineEditor({ routine, timezones, open, onOpenChange, onSave }
                           Required — wait and retry instead of publishing without today&apos;s video
                         </span>
                       </label>
+                      <div className="space-y-1.5 sm:col-span-3">
+                        <Label className="text-xs">Runs on</Label>
+                        <Select
+                          value={itemScheduleMode(item)}
+                          onValueChange={(value) =>
+                            updateItem(item.id, schedulePatch(value as ItemScheduleMode))
+                          }
+                        >
+                          <SelectTrigger className="h-9 w-full">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="always">Every day</SelectItem>
+                            <SelectItem value="weekdays">Weekdays only (Mon–Fri)</SelectItem>
+                            <SelectItem value="weekends">Weekends only (Sat–Sun)</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -448,6 +506,22 @@ export function RoutineEditor({ routine, timezones, open, onOpenChange, onSave }
                   minutes until this time (your local routine timezone).
                 </p>
               </div>
+
+              <label className="flex items-start gap-3 rounded-lg border p-4">
+                <Switch
+                  checked={Boolean(draft.weekdaysOnly)}
+                  onCheckedChange={(weekdaysOnly) =>
+                    update({ weekdaysOnly: weekdaysOnly ? true : undefined })
+                  }
+                />
+                <div className="space-y-1">
+                  <span className="text-sm font-medium">Weekdays only (Mon–Fri)</span>
+                  <p className="text-xs text-muted-foreground">
+                    Skip this entire routine on weekends — nothing is built and no notification is
+                    sent. Use this for afternoon playlists that move to the morning on Sat–Sun.
+                  </p>
+                </div>
+              </label>
             </TabsContent>
 
             <TabsContent value="playlist" className="mt-0 space-y-5">

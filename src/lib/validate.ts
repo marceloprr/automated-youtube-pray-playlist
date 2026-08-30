@@ -38,6 +38,8 @@ export function sanitizeItem(raw: unknown, existing?: RoutineItem): RoutineItem 
       label: str(input.label, "Fixed video", 120) || "Fixed video",
       videoId,
       cached,
+      weekdaysOnly: input.weekdaysOnly === true ? true : undefined,
+      weekendsOnly: input.weekendsOnly === true ? true : undefined,
     };
   }
 
@@ -69,6 +71,8 @@ export function sanitizeItem(raw: unknown, existing?: RoutineItem): RoutineItem 
     maxAgeHours: num(input.maxAgeHours, 24, 1, 168),
     titleFilter: titleFilter || undefined,
     required: input.required !== false,
+    weekdaysOnly: input.weekdaysOnly === true ? true : undefined,
+    weekendsOnly: input.weekendsOnly === true ? true : undefined,
   };
 }
 
@@ -115,6 +119,9 @@ export function applyRoutinePatch(routine: RoutineConfig, raw: unknown): Routine
   }
   if ("privacy" in patch && PRIVACIES.includes(patch.privacy as Privacy)) {
     next.privacy = patch.privacy as Privacy;
+  }
+  if ("weekdaysOnly" in patch) {
+    next.weekdaysOnly = patch.weekdaysOnly === true ? true : undefined;
   }
   if ("retryWindowHours" in patch) {
     next.retryWindowHours = num(patch.retryWindowHours, routine.retryWindowHours, 0, 12);

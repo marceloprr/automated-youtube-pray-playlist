@@ -1,6 +1,6 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { loadConfigFile } from "@/lib/config-file";
+import { loadConfigFile, mergeConfigWithStore } from "@/lib/config-file";
 import { defaultConfig } from "@/lib/defaults";
 import type { AppConfig, Run, StoreShape } from "@/lib/types";
 
@@ -33,13 +33,19 @@ async function loadFromDisk(): Promise<Cache> {
   try {
     const raw = await fs.readFile(DATA_FILE, "utf8");
     const parsed = JSON.parse(raw) as Partial<StoreShape>;
+    const fileConfig = baseConfig();
+    const storedRoutines = parsed.config?.routines ?? [];
+    const config =
+      storedRoutines.length > 0
+        ? mergeConfigWithStore({ routines: storedRoutines }, fileConfig)
+        : fileConfig;
     return {
       ephemeral: false,
       loadedAt: Date.now(),
       data: {
-        // Saved settings win locally; the committed file only seeds a fresh
-        // checkout, which is the situation every CI run starts from.
-        config: parsed.config?.routines?.length ? parsed.config : baseConfig(),
+        // Committed settings from vigil.config.json win; the store keeps runtime
+        // state such as playlist ids, run history, and fixed-video cache.
+        config,
         runs: parsed.runs ?? [],
         createdPlaylists: parsed.createdPlaylists ?? {},
         simulated: { playlists: parsed.simulated?.playlists ?? {} },

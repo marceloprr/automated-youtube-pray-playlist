@@ -1,5 +1,5 @@
 import { getStore, mutateStore, recordRun } from "@/lib/store";
-import { formatLongDate, localDateKey } from "@/lib/time";
+import { formatLongDate, localDateKey, runsOnDay } from "@/lib/time";
 import type {
   PlaylistItem,
   PlaylistOp,
@@ -54,6 +54,8 @@ export async function planRoutine(
   let blocking = false;
 
   for (const item of routine.items) {
+    if (!runsOnDay(item, routine.timezone, now)) continue;
+
     if (item.kind === "fixed") {
       if (!item.videoId) {
         slots.push({

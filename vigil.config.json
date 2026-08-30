@@ -6,7 +6,7 @@
       "emoji": "sunrise",
       "enabled": true,
       "runAt": "05:45",
-      "timezone": "America/Sao_Paulo",
+      "timezone": "America/New_York",
       "locale": "pt-BR",
       "playlistMode": "rolling",
       "playlistId": "PLavezzvXc2Uc",
@@ -36,6 +36,7 @@
           "id": "morning-fixed-1",
           "kind": "fixed",
           "label": "Couraça de São Patrício",
+          "weekdaysOnly": true,
           "videoId": "qHDPJxovEEU",
           "cached": {
             "videoId": "qHDPJxovEEU",
@@ -49,6 +50,7 @@
           "id": "morning-fixed-2",
           "kind": "fixed",
           "label": "Consagração a São José",
+          "weekdaysOnly": true,
           "videoId": "W6TYXyApVq8",
           "cached": {
             "videoId": "W6TYXyApVq8",
@@ -57,6 +59,22 @@
             "publishedAt": "",
             "thumbnailUrl": "https://i.ytimg.com/vi/W6TYXyApVq8/hqdefault.jpg"
           }
+        },
+        {
+          "id": "morning-quaresma",
+          "kind": "latest",
+          "label": "Quaresma de São Miguel",
+          "weekendsOnly": true,
+          "channel": {
+            "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
+            "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",
+            "title": "Padre Alex Nogueira",
+            "handle": "@padrealexnogueira"
+          },
+          "maxVideos": 1,
+          "maxAgeHours": 22,
+          "titleFilter": "quaresma de são miguel",
+          "required": true
         }
       ]
     },
@@ -65,8 +83,9 @@
       "name": "Oração da Tarde",
       "emoji": "sun",
       "enabled": true,
+      "weekdaysOnly": true,
       "runAt": "16:00",
-      "timezone": "America/Sao_Paulo",
+      "timezone": "America/New_York",
       "locale": "pt-BR",
       "playlistMode": "rolling",
       "playlistId": "PLYlEQunEBhsY",
@@ -80,6 +99,7 @@
           "id": "afternoon-boa-noite",
           "kind": "latest",
           "label": "Boa noite, meu Jesus",
+          "weekdaysOnly": true,
           "channel": {
             "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
             "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",
@@ -95,6 +115,7 @@
           "id": "afternoon-quaresma",
           "kind": "latest",
           "label": "Quaresma de São Miguel",
+          "weekdaysOnly": true,
           "channel": {
             "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
             "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",

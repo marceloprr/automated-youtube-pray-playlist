@@ -14,6 +14,7 @@ import { getStore } from "@/lib/store";
 import { runCatchUpRoutines, runDueRoutines } from "@/lib/scheduler";
 import type { RoutineSchedule } from "@/lib/scheduler";
 import type { Run } from "@/lib/types";
+import { runsOnDay } from "@/lib/time";
 import { credentialStatus } from "@/lib/youtube";
 
 type Options = {
@@ -123,6 +124,20 @@ async function main() {
     for (const skip of result.skipped) console.log(`skipped   ${skip.routineId} — ${skip.reason}`);
   }
   for (const routineId of options.routineIds) {
+    const routine = store.config.routines.find((r) => r.id === routineId);
+    if (routine && !runsOnDay(routine, routine.timezone)) {
+      const skip: RoutineSchedule = {
+        routineId,
+        enabled: routine.enabled,
+        nextRunAt: "",
+        dueSince: "",
+        shouldRun: false,
+        reason: "Not scheduled today",
+      };
+      skipped.push(skip);
+      console.log(`skipped   ${routineId} — ${skip.reason}`);
+      continue;
+    }
     runs.push(await syncRoutine(routineId, { trigger: "cron", dryRun: options.dryRun }));
   }
 
@@ -137,12 +152,12 @@ async function main() {
     );
   }
 
-  if (options.notify && (runs.length > 0 || options.routineIds.length > 0)) {
+  if (options.notify && runs.length > 0) {
     const to = process.env.NOTIFY_EMAIL_TO?.trim();
     if (!to) {
       console.error("\nEmail skipped: set NOTIFY_EMAIL_TO.");
     } else {
-      const report = formatRunReport(runs, skipped);
+      const report = formatRunReport(runs);
       await sendEmail({ to, ...report });
       console.log(`\nemail     sent to ${to}`);
     }
