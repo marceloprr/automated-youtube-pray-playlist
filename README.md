@@ -269,4 +269,7 @@ src/components/                dashboard, routine cards, editor, activity log
 | `VIGIL_CONFIG_FILE` | Path to the committed config (default `./vigil.config.json`) |
 | `PRAYER_ENABLE_SCHEDULER` | `1` to auto-build on the dev/server minute tick (off by default) |
 | `CRON_SECRET` | Shared secret required by `/api/cron` |
+| `VIGIL_GITHUB_REPO` | `owner/repo` for the dashboard GitHub Actions panel |
+| `VIGIL_CRON_JOB_URL` | Link to your cron-job.org jobs page (default: console) |
+| `GITHUB_TOKEN` | Optional — read workflow runs for a private repository |
 | `NOTIFY_EMAIL_TO` / `NOTIFY_SMTP_*` | Email report after **`npm run agent`** (GitHub Actions). Dashboard and `/api/cron` do not send mail. |

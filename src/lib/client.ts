@@ -1,5 +1,9 @@
+import { withBasePath } from "@/lib/base-path";
 import type { ChannelRef, ReadSource, RoutineConfig, RoutinePlan, Run, VideoRef, WriteTarget } from "@/lib/types";
 import type { RoutineSchedule } from "@/lib/scheduler";
+import type { AutomationInfo } from "@/lib/automation";
+
+export type { AutomationInfo };
 
 export type AppState = {
   now: string;
@@ -23,12 +27,12 @@ async function parse<T>(res: Response): Promise<T> {
 }
 
 export async function fetchState(): Promise<AppState> {
-  return parse<AppState>(await fetch("/api/state", { cache: "no-store" }));
+  return parse<AppState>(await fetch(withBasePath("/api/state"), { cache: "no-store" }));
 }
 
 export async function fetchPlan(routineId: string): Promise<RoutinePlan> {
   const body = await parse<{ plan: RoutinePlan }>(
-    await fetch(`/api/plan/${routineId}`, { cache: "no-store" }),
+    await fetch(withBasePath(`/api/plan/${routineId}`), { cache: "no-store" }),
   );
   return body.plan;
 }
@@ -38,7 +42,7 @@ export async function patchRoutine(
   patch: Partial<RoutineConfig>,
 ): Promise<RoutineConfig> {
   const body = await parse<{ routine: RoutineConfig }>(
-    await fetch(`/api/routines/${routineId}`, {
+    await fetch(withBasePath(`/api/routines/${routineId}`), {
       method: "PATCH",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(patch),
@@ -49,7 +53,7 @@ export async function patchRoutine(
 
 export async function runRoutine(routineId: string, dryRun = false): Promise<Run> {
   const body = await parse<{ run: Run }>(
-    await fetch(`/api/run/${routineId}`, {
+    await fetch(withBasePath(`/api/run/${routineId}`), {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ dryRun }),
@@ -60,7 +64,7 @@ export async function runRoutine(routineId: string, dryRun = false): Promise<Run
 
 export async function resolveChannel(query: string): Promise<ChannelRef> {
   const body = await parse<{ channel: ChannelRef }>(
-    await fetch("/api/resolve", {
+    await fetch(withBasePath("/api/resolve"), {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ type: "channel", query }),
@@ -71,7 +75,7 @@ export async function resolveChannel(query: string): Promise<ChannelRef> {
 
 export async function resolveVideo(query: string): Promise<VideoRef> {
   const body = await parse<{ video: VideoRef }>(
-    await fetch("/api/resolve", {
+    await fetch(withBasePath("/api/resolve"), {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ type: "video", query }),
@@ -80,6 +84,10 @@ export async function resolveVideo(query: string): Promise<VideoRef> {
   return body.video;
 }
 
+export async function fetchAutomation(): Promise<AutomationInfo> {
+  return parse<AutomationInfo>(await fetch(withBasePath("/api/automation"), { cache: "no-store" }));
+}
+
 export async function resetSimulation(): Promise<void> {
-  await parse(await fetch("/api/simulation", { method: "POST" }));
+  await parse(await fetch(withBasePath("/api/simulation"), { method: "POST" }));
 }

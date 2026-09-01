@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Church, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { AutomationPanel } from "@/components/automation-panel";
 import { ConnectionPanel } from "@/components/connection-panel";
 import { RoutineCard } from "@/components/routine-card";
 import { RoutineEditor } from "@/components/routine-editor";
@@ -194,13 +195,16 @@ export function Dashboard() {
 
         <section className="grid gap-5 lg:grid-cols-[3fr_2fr]">
           <RunLog runs={state.runs} />
-          <ConnectionPanel
+          <div className="space-y-5">
+            <AutomationPanel />
+            <ConnectionPanel
             state={state}
             onChanged={async () => {
               await loadState();
               await Promise.all(state.routines.map((r) => loadPlan(r)));
             }}
           />
+          </div>
         </section>
       </main>
 

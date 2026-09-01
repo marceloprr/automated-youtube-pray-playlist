@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { resetSimulation } from "@/lib/client";
 import type { AppState } from "@/lib/client";
+import { withBasePath } from "@/lib/base-path";
 
 export function ConnectionPanel({
   state,
@@ -87,7 +88,7 @@ export function ConnectionPanel({
           </p>
           <div className="flex flex-wrap gap-2 pt-1">
             <Button variant="secondary" size="sm" asChild>
-              <a href="/api/config" download="vigil.config.json">
+              <a href={withBasePath("/api/config")} download="vigil.config.json">
                 <Download className="size-4" />
                 Download vigil.config.json
               </a>

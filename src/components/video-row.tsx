@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { withBasePath } from "@/lib/base-path";
 import { watchUrl } from "@/lib/links";
 import { cn } from "@/lib/utils";
 import type { VideoRef } from "@/lib/types";
@@ -32,7 +33,7 @@ export function VideoRow({
       </span>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={video.thumbnailUrl ?? `/api/thumb?seed=${video.videoId}&title=${encodeURIComponent(video.title)}`}
+        src={video.thumbnailUrl ?? withBasePath(`/api/thumb?seed=${video.videoId}&title=${encodeURIComponent(video.title)}`)}
         alt=""
         loading="lazy"
         className="h-12 w-[5.3rem] shrink-0 rounded-md object-cover ring-1 ring-black/5"
