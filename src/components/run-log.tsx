@@ -27,7 +27,7 @@ const ICONS = {
   failed: { Icon: XCircle, className: "text-destructive" },
 };
 
-export function RunLog({ runs }: { runs: Run[] }) {
+export function RunLog({ runs, ephemeral = false }: { runs: Run[]; ephemeral?: boolean }) {
   return (
     <Card className="gap-0 py-0">
       <CardHeader className="border-b px-5 py-4">
@@ -82,6 +82,12 @@ export function RunLog({ runs }: { runs: Run[] }) {
               );
             })}
           </ol>
+        )}
+        {ephemeral && runs.length > 0 && (
+          <p className="border-t py-3 text-xs text-muted-foreground">
+            Kept in this browser tab only — Vercel cannot write a log file. Scheduled builds appear
+            under GitHub Actions.
+          </p>
         )}
       </CardContent>
     </Card>

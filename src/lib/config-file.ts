@@ -4,8 +4,10 @@ import { defaultConfig } from "@/lib/defaults";
 import type { AppConfig, RoutineConfig } from "@/lib/types";
 import { applyRoutinePatch } from "@/lib/validate";
 
-export const CONFIG_FILE =
-  process.env.VIGIL_CONFIG_FILE || path.join(process.cwd(), "vigil.config.json");
+/** Static default path so the production bundler can trace a single file. */
+const DEFAULT_CONFIG_FILE = path.join(process.cwd(), "vigil.config.json");
+
+export const CONFIG_FILE = process.env.VIGIL_CONFIG_FILE?.trim() || DEFAULT_CONFIG_FILE;
 
 /**
  * A committed config file is what lets a scheduled CI job build the same
@@ -15,7 +17,10 @@ export const CONFIG_FILE =
 export function loadConfigFile(): AppConfig | null {
   let raw: string;
   try {
-    raw = readFileSync(CONFIG_FILE, "utf8");
+    const custom = process.env.VIGIL_CONFIG_FILE?.trim();
+    raw = custom
+      ? readFileSync(/* turbopackIgnore: true */ custom, "utf8")
+      : readFileSync(DEFAULT_CONFIG_FILE, "utf8");
   } catch {
     return null;
   }

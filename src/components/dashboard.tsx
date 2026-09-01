@@ -11,7 +11,8 @@ import { RoutineEditor } from "@/components/routine-editor";
 import { RunLog } from "@/components/run-log";
 import { fetchPlan, fetchState, patchRoutine, runRoutine } from "@/lib/client";
 import type { AppState } from "@/lib/client";
-import type { RoutineConfig, RoutinePlan } from "@/lib/types";
+import { loadSessionRuns, mergeRuns, rememberSessionRun } from "@/lib/session-runs";
+import type { RoutineConfig, RoutinePlan, Run } from "@/lib/types";
 import { runsOnDay } from "@/lib/time";
 
 const WRITE_LABEL = {
@@ -32,8 +33,13 @@ export function Dashboard() {
   const [plans, setPlans] = useState<Record<string, RoutinePlan>>({});
   const [planLoading, setPlanLoading] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState<Record<string, boolean>>({});
+  const [sessionRuns, setSessionRuns] = useState<Run[]>([]);
   const [editing, setEditing] = useState<string | null>(null);
   const mounted = useRef(true);
+
+  useEffect(() => {
+    setSessionRuns(loadSessionRuns());
+  }, []);
 
   useEffect(() => {
     mounted.current = true;
@@ -115,6 +121,9 @@ export function Dashboard() {
         toast.error(`${run.routineName} failed`, { description: run.error });
       }
       const next = await loadState();
+      if (next?.ephemeral) {
+        setSessionRuns(rememberSessionRun(run));
+      }
       const routine = next?.routines.find((r) => r.id === routineId);
       if (routine) await loadPlan(routine);
     } catch (e) {
@@ -141,6 +150,7 @@ export function Dashboard() {
 
   const mode = WRITE_LABEL[state.writeTarget];
   const editingRoutine = state.routines.find((r) => r.id === editing);
+  const activityRuns = state.ephemeral ? mergeRuns(sessionRuns, state.runs) : state.runs;
 
   return (
     <div className="min-h-svh">
@@ -180,7 +190,7 @@ export function Dashboard() {
               schedule={state.schedules.find((s) => s.routineId === routine.id)}
               plan={plans[routine.id]}
               planLoading={Boolean(planLoading[routine.id])}
-              lastRun={state.runs.find((r) => r.routineId === routine.id && !r.dryRun)}
+              lastRun={activityRuns.find((r) => r.routineId === routine.id && !r.dryRun)}
               busy={Boolean(busy[routine.id])}
               onToggle={(enabled) => void savePatch(routine.id, { enabled })}
               onRun={() => void build(routine.id)}
@@ -194,7 +204,7 @@ export function Dashboard() {
         </section>
 
         <section className="grid gap-5 lg:grid-cols-[3fr_2fr]">
-          <RunLog runs={state.runs} />
+          <RunLog runs={activityRuns} ephemeral={state.ephemeral} />
           <div className="space-y-5">
             <AutomationPanel />
             <ConnectionPanel
