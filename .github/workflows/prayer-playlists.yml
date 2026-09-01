@@ -1,17 +1,11 @@
 name: Build prayer playlists
 
-# Punctual builds need an EXTERNAL cron (cron-job.org, etc.) that calls
-# workflow_dispatch — see README. GitHub's own `schedule` is best-effort and
-# often fires once, hours late; the schedule lines below are backups only.
-#
-# Deadlines (America/New_York, Eastern Time): morning by 08:00, afternoon by 17:00.
-# External cron should use the same timezone so DST is handled automatically.
+# Builds are triggered only by an external cron (cron-job.org, etc.) via
+# workflow_dispatch — see README. Deadlines (America/New_York): morning by
+# 08:00, afternoon by 17:00. Set the cron service timezone to America/New_York.
 on:
   repository_dispatch:
     types: [morning, afternoon]
-  schedule:
-    - cron: "0 12,13 * * *" # ~08:00–09:00 ET — backup if external cron missed morning
-    - cron: "0 1,2 * * *" # ~20:00–21:00 ET — backup if external cron missed afternoon
   workflow_dispatch:
     inputs:
       routine:
@@ -62,8 +56,6 @@ jobs:
             npm run agent -- --routine "${{ github.event.action }}"
           elif [ -n "${{ inputs.routine }}" ]; then
             npm run agent -- --routine "${{ inputs.routine }}"
-          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            npm run agent -- --routine morning --routine afternoon
           else
-            npm run agent -- --catch-up
+            npm run agent -- --routine morning --routine afternoon
           fi

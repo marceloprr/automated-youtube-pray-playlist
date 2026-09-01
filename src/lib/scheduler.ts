@@ -135,7 +135,7 @@ export function schedulerRunning(): boolean {
  */
 export function startScheduler() {
   if (globalRef.__prayerTimer) return;
-  if (process.env.PRAYER_DISABLE_SCHEDULER === "1") return;
+  if (process.env.PRAYER_ENABLE_SCHEDULER !== "1") return;
 
   const tick = async () => {
     try {

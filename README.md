@@ -149,19 +149,16 @@ The agent refuses to run if a routine has no `playlistId`, rather than creating 
 deliberate: a scheduled job has nowhere to remember a newly created id, so it would make a fresh
 playlist every single day.
 
-#### Punctual builds (required for 8 AM / 5 PM Eastern)
-
-**GitHub's built-in schedule is not punctual.** It routinely starts workflows late — sometimes by
-hours — and may deliver only one run from an entire cron window. That is fine as a backup, but it
-will not reliably have your morning playlist ready by **8 AM Eastern** or the afternoon one by
-**5 PM Eastern**.
+#### Punctual builds (cron-job.org)
 
 Routines in `vigil.config.json` use **`America/New_York`** (US Eastern Time). That zone observes
 daylight saving, so **8 AM and 5 PM stay the same on your clock** when DST starts or ends — you
 never need to adjust the times by hand.
 
-Use a free external cron service to **trigger the workflow on time** via the GitHub API. Each job
-calls `workflow_dispatch` with `routine` set to `morning` or `afternoon`.
+Use [cron-job.org](https://cron-job.org) (or any external cron) to **trigger the workflow on time**
+via the GitHub API. Each job calls `workflow_dispatch` with `routine` set to `morning` or
+`afternoon`. There is **no** built-in GitHub `schedule:` — if cron-job.org does not fire, nothing
+runs until the next external trigger.
 
 1. Create a [fine-grained personal access token](https://github.com/settings/tokens?type=beta):
    - **Repository access:** only `marceloprr/automated-youtube-pray-playlist` (or your fork)
@@ -207,17 +204,12 @@ calls `workflow_dispatch` with `routine` set to `morning` or `afternoon`.
    The first morning run at 05:00 ET may arrive before the radio episode is up; later attempts in
    the same window pick it up. Rebuilding when nothing changed makes no YouTube writes.
 
-4. Leave the workflow's own `schedule:` lines in place — they run `--catch-up` once later in the
-   day if the external cron ever fails completely.
-
-If you need the tightest possible timing without relying on any third party, run Vigil on a machine
-that stays on (see below) — its built-in scheduler ticks every minute and respects your
-`runAt` / `retryUntil` windows exactly.
+If you need builds on a machine you host yourself, call `/api/cron` on a schedule instead (see
+below). The local dashboard and dev server **do not** auto-build unless you set
+`PRAYER_ENABLE_SCHEDULER=1`.
 
 Things worth knowing about this setup:
 
-- **The built-in GitHub schedule is backup only.** Do not rely on it for morning or afternoon
-  deadlines.
 - **Adjust the external cron table** if you change `runAt`, `retryUntil`, or `timezone` in
   `vigil.config.json`. Keep cron-job.org on **`America/New_York`** unless you change the config
   timezone.
@@ -228,16 +220,16 @@ Things worth knowing about this setup:
 
 ### On a machine that stays on
 
-A VPS, a Raspberry Pi, or a container host. Nothing to configure: the in-process scheduler ticks
-every minute, and settings and history live in `data/store.json`.
+A VPS, a Raspberry Pi, or a container host. Call `/api/cron` every few minutes (see below), or run
+`npm run agent -- --due` from your own system cron. Settings and history live in `data/store.json`.
 
 ```bash
 npm ci && npm run build && npm start
 ```
 
-### Behind an external cron
+### Behind an external cron (self-hosted)
 
-Set `PRAYER_DISABLE_SCHEDULER=1` and call the endpoint instead:
+Point your cron at the HTTP endpoint (no in-process scheduler needed):
 
 ```
 GET /api/cron?secret=$CRON_SECRET
@@ -275,5 +267,6 @@ src/components/                dashboard, routine cards, editor, activity log
 | `PRAYER_LOCALE` | Default language for dates in playlist titles |
 | `PRAYER_DATA_DIR` | Where `store.json` lives (default `./data`) |
 | `VIGIL_CONFIG_FILE` | Path to the committed config (default `./vigil.config.json`) |
-| `PRAYER_DISABLE_SCHEDULER` | `1` to rely on `/api/cron` instead |
+| `PRAYER_ENABLE_SCHEDULER` | `1` to auto-build on the dev/server minute tick (off by default) |
 | `CRON_SECRET` | Shared secret required by `/api/cron` |
+| `NOTIFY_EMAIL_TO` / `NOTIFY_SMTP_*` | Email report after **`npm run agent`** (GitHub Actions). Dashboard and `/api/cron` do not send mail. |

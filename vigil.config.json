@@ -28,7 +28,7 @@
             "thumbnailUrl": "https://yt3.googleusercontent.com/ytc/AIdro_nOEinlbKNB1zVDEEkHu-mDb2s0CKnCiwkmxRuvRpPtmVU=s176-c-k-c0x00ffffff-no-rj"
           },
           "maxVideos": 1,
-          "maxAgeHours": 20,
+          "maxAgeHours": 24,
           "titleFilter": "manhã de luz",
           "required": true
         },
