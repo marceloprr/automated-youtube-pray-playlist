@@ -43,7 +43,7 @@ export const MORNING: RoutineConfig = {
       label: "Manhã de Luz de hoje",
       channel: EDUCADORA,
       maxVideos: 1,
-      maxAgeHours: 20,
+      maxAgeHours: 24,
       titleFilter: "manhã de luz",
       required: true,
     },
