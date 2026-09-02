@@ -8,6 +8,7 @@
 import "./load-env";
 import { syncRoutine } from "@/lib/agent";
 import { CONFIG_FILE } from "@/lib/config-file";
+import { shouldNotifyRun } from "@/lib/notify-run";
 import { formatRunReport } from "@/lib/run-report";
 import { emailConfigured, sendEmail } from "@/lib/send-email";
 import { getStore } from "@/lib/store";
@@ -90,11 +91,6 @@ function report(run: Run): void {
   if (run.error) console.log(`error     ${run.error}`);
 }
 
-function shouldNotify(run: Run): boolean {
-  if (run.status === "failed") return true;
-  return Boolean(run.changed);
-}
-
 async function main() {
   const options = parseArgs(process.argv.slice(2));
   const status = credentialStatus();
@@ -163,7 +159,7 @@ async function main() {
     );
   }
 
-  const runsToNotify = runs.filter(shouldNotify);
+  const runsToNotify = runs.filter(shouldNotifyRun);
   if (options.notify && runsToNotify.length > 0) {
     const to = process.env.NOTIFY_EMAIL_TO?.trim();
     if (!to) {

@@ -107,10 +107,10 @@ export function Dashboard() {
     }
   };
 
-  const build = async (routineId: string) => {
+  const build = async (routineId: string, notify = false) => {
     setBusy((b) => ({ ...b, [routineId]: true }));
     try {
-      const run = await runRoutine(routineId);
+      const { run, emailSent, emailError } = await runRoutine(routineId, { notify });
       if (run.status === "success") {
         toast.success(`${run.routineName} playlist is ready`, {
           description: `${run.videos.length} videos · ${run.playlistTitle ?? ""}`,
@@ -120,10 +120,13 @@ export function Dashboard() {
       } else {
         toast.error(`${run.routineName} failed`, { description: run.error });
       }
-      const next = await loadState();
-      if (next?.ephemeral) {
-        setSessionRuns(rememberSessionRun(run));
+      if (notify) {
+        if (emailSent) toast.success("Email report sent");
+        else if (emailError) toast.warning(emailError);
       }
+      // Always persist in the browser — serverless hosts lose in-memory runs between requests.
+      setSessionRuns(rememberSessionRun(run));
+      const next = await loadState();
       const routine = next?.routines.find((r) => r.id === routineId);
       if (routine) await loadPlan(routine);
     } catch (e) {
@@ -150,7 +153,7 @@ export function Dashboard() {
 
   const mode = WRITE_LABEL[state.writeTarget];
   const editingRoutine = state.routines.find((r) => r.id === editing);
-  const activityRuns = state.ephemeral ? mergeRuns(sessionRuns, state.runs) : state.runs;
+  const activityRuns = mergeRuns(sessionRuns, state.runs);
 
   return (
     <div className="min-h-svh">
@@ -193,7 +196,7 @@ export function Dashboard() {
               lastRun={activityRuns.find((r) => r.routineId === routine.id && !r.dryRun)}
               busy={Boolean(busy[routine.id])}
               onToggle={(enabled) => void savePatch(routine.id, { enabled })}
-              onRun={() => void build(routine.id)}
+              onRun={(notify) => void build(routine.id, notify)}
               onRefresh={() => {
                 const current = state.routines.find((r) => r.id === routine.id);
                 if (current) void loadPlan(current);
@@ -204,7 +207,7 @@ export function Dashboard() {
         </section>
 
         <section className="grid gap-5 lg:grid-cols-[3fr_2fr]">
-          <RunLog runs={activityRuns} ephemeral={state.ephemeral} />
+          <RunLog runs={activityRuns} />
           <div className="space-y-5">
             <AutomationPanel />
             <ConnectionPanel

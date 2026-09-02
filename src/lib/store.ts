@@ -99,6 +99,8 @@ export async function mutateStore<T>(fn: (store: StoreShape) => T | Promise<T>):
 }
 
 export async function isEphemeral(): Promise<boolean> {
+  // Serverless hosts cannot persist data/store.json between requests.
+  if (process.env.VERCEL === "1") return true;
   await getStore();
   return globalRef.__prayerStore!.ephemeral;
 }

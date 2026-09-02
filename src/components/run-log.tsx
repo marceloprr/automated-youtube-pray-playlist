@@ -28,7 +28,7 @@ const ICONS = {
   failed: { Icon: XCircle, className: "text-destructive" },
 };
 
-export function RunLog({ runs, ephemeral = false }: { runs: Run[]; ephemeral?: boolean }) {
+export function RunLog({ runs }: { runs: Run[] }) {
   return (
     <Card className="gap-0 py-0">
       <CardHeader className="border-b px-5 py-4">
@@ -40,7 +40,9 @@ export function RunLog({ runs, ephemeral = false }: { runs: Run[]; ephemeral?: b
       <CardContent className="px-5 py-2">
         {runs.length === 0 ? (
           <p className="py-8 text-center text-sm text-muted-foreground">
-            Nothing yet. The agent logs every build here — what it added, moved, or skipped.
+            Nothing yet. Build a playlist from a routine card — results stay in this browser tab
+            when the server cannot write a log file. Scheduled GitHub Actions builds appear in the
+            Automation panel.
           </p>
         ) : (
           <ol className="divide-y">
@@ -95,10 +97,10 @@ export function RunLog({ runs, ephemeral = false }: { runs: Run[]; ephemeral?: b
             })}
           </ol>
         )}
-        {ephemeral && runs.length > 0 && (
+        {runs.length > 0 && (
           <p className="border-t py-3 text-xs text-muted-foreground">
-            Kept in this browser tab only — Vercel cannot write a log file. Scheduled builds appear
-            under GitHub Actions.
+            Dashboard builds are kept in this browser tab. Scheduled GitHub Actions builds appear
+            under Automation.
           </p>
         )}
       </CardContent>
