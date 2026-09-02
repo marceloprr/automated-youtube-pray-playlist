@@ -29,6 +29,13 @@ import { cn } from "@/lib/utils";
 import type { RoutineConfig, RoutinePlan, Run } from "@/lib/types";
 import type { RoutineSchedule } from "@/lib/scheduler";
 
+type PreviewLog = {
+  at: string;
+  videoCount: number;
+  emptySlots: string[];
+  warnings: string[];
+};
+
 const ACCENTS = {
   sunrise: {
     icon: Sunrise,
@@ -67,6 +74,7 @@ export function RoutineCard({
   routine,
   schedule,
   plan,
+  previewLog,
   planLoading,
   lastRun,
   busy,
@@ -78,6 +86,7 @@ export function RoutineCard({
   routine: RoutineConfig;
   schedule?: RoutineSchedule;
   plan?: RoutinePlan;
+  previewLog?: PreviewLog;
   planLoading: boolean;
   lastRun?: Run;
   busy: boolean;
@@ -158,12 +167,24 @@ export function RoutineCard({
           </div>
         ) : (
           <>
-            <div className="mb-2 flex items-baseline justify-between">
+            <div className="mb-2 flex items-baseline justify-between gap-2">
               <h3 className="text-sm font-semibold">Today&apos;s playlist</h3>
               <span className="text-xs text-muted-foreground">
-                {plan ? `${plan.videos.length} video${plan.videos.length === 1 ? "" : "s"}` : ""}
+                {previewLog
+                  ? `Checked ${formatRelative(previewLog.at)} · ${previewLog.videoCount} video${previewLog.videoCount === 1 ? "" : "s"}`
+                  : plan
+                    ? `${plan.videos.length} video${plan.videos.length === 1 ? "" : "s"}`
+                    : ""}
               </span>
             </div>
+
+            {previewLog && (previewLog.emptySlots.length > 0 || previewLog.warnings.length > 0) && (
+              <p className="mb-3 text-xs text-muted-foreground">
+                {previewLog.emptySlots.length > 0
+                  ? `Waiting on: ${previewLog.emptySlots.join(", ")}`
+                  : previewLog.warnings[0]}
+              </p>
+            )}
 
             {planLoading && !plan && (
               <div className="space-y-3 py-2">
@@ -236,17 +257,17 @@ export function RoutineCard({
         )}
       </CardContent>
 
-      <CardFooter className="flex-col items-stretch gap-3 border-t bg-muted/30 px-5 py-3">
-        <div className="flex flex-wrap items-center gap-2">
+      <CardFooter className="border-t bg-muted/30 px-5 py-3">
+        <div className="flex items-center gap-1 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {listenUrl ? (
-            <Button size="sm" asChild>
+            <Button size="sm" className="shrink-0" asChild>
               <a href={listenUrl} target="_blank" rel="noreferrer">
                 <Play className="size-4" />
                 Listen
               </a>
             </Button>
           ) : (
-            <Button size="sm" disabled>
+            <Button size="sm" className="shrink-0" disabled>
               <Play className="size-4" />
               Listen
             </Button>
@@ -254,40 +275,49 @@ export function RoutineCard({
           <Button
             variant="ghost"
             size="sm"
+            className="shrink-0"
             onClick={() => onRun(notifyEmail)}
             disabled={busy || offToday}
           >
             {busy ? <Loader2 className="size-4 animate-spin" /> : <RotateCw className="size-4" />}
-            Build now
+            <span className="hidden sm:inline">Build now</span>
           </Button>
-          <Button variant="ghost" size="sm" onClick={onRefresh} disabled={planLoading || offToday}>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="shrink-0"
+            onClick={onRefresh}
+            disabled={planLoading || offToday}
+            title="Check channels and build today's playlist preview"
+          >
             <RefreshCw className={cn("size-4", planLoading && "animate-spin")} />
             <span className="hidden sm:inline">Preview</span>
           </Button>
-          <div className="flex-1" />
-          {playlistUrl && (
-            <Button variant="ghost" size="sm" asChild>
-              <a href={playlistUrl} target="_blank" rel="noreferrer">
-                <ExternalLink className="size-4" />
-                <span className="hidden sm:inline">YouTube</span>
-              </a>
+          <Label className="flex shrink-0 cursor-pointer items-center gap-1.5 px-1 text-xs font-normal text-muted-foreground">
+            <input
+              type="checkbox"
+              checked={notifyEmail}
+              onChange={(event) => setNotifyEmail(event.target.checked)}
+              disabled={busy || offToday}
+              className="size-3.5 rounded border accent-primary"
+            />
+            <span className="hidden sm:inline">Send email</span>
+          </Label>
+          <div className="ml-auto flex shrink-0 items-center gap-1">
+            {playlistUrl && (
+              <Button variant="ghost" size="sm" className="shrink-0" asChild>
+                <a href={playlistUrl} target="_blank" rel="noreferrer">
+                  <ExternalLink className="size-4" />
+                  <span className="hidden sm:inline">YouTube</span>
+                </a>
+              </Button>
+            )}
+            <Button variant="ghost" size="sm" className="shrink-0" onClick={onEdit}>
+              <Pencil className="size-4" />
+              <span className="hidden sm:inline">Edit</span>
             </Button>
-          )}
-          <Button variant="ghost" size="sm" onClick={onEdit}>
-            <Pencil className="size-4" />
-            <span className="hidden sm:inline">Edit</span>
-          </Button>
+          </div>
         </div>
-        <Label className="w-fit cursor-pointer text-xs font-normal text-muted-foreground">
-          <input
-            type="checkbox"
-            checked={notifyEmail}
-            onChange={(event) => setNotifyEmail(event.target.checked)}
-            disabled={busy || offToday}
-            className="size-3.5 rounded border accent-primary"
-          />
-          Send email report
-        </Label>
       </CardFooter>
     </Card>
   );
