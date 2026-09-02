@@ -107,6 +107,20 @@ export type PlaylistOp = {
   title?: string;
   from?: number;
   to?: number;
+  /** Human-readable explanation of why this operation is needed. */
+  reason?: string;
+};
+
+export type ReconcileEntry = {
+  videoId: string;
+  title?: string;
+  position: number;
+  slotLabel?: string;
+};
+
+export type ReconcileSnapshot = {
+  current: ReconcileEntry[];
+  desired: ReconcileEntry[];
 };
 
 export type ResolvedSlot = {
@@ -143,6 +157,8 @@ export type Run = {
   playlistUrl?: string;
   videos: VideoRef[];
   ops: PlaylistOp[];
+  /** Before/after playlist state used to decide add/remove/move ops. */
+  reconcile?: ReconcileSnapshot;
   warnings: string[];
   /** True when a required daily video had not been uploaded yet. */
   awaitingUpload?: boolean;
