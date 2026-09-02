@@ -40,9 +40,8 @@ export function RunLog({ runs }: { runs: Run[] }) {
       <CardContent className="px-5 py-2">
         {runs.length === 0 ? (
           <p className="py-8 text-center text-sm text-muted-foreground">
-            Nothing yet. Build a playlist from a routine card — results stay in this browser tab
-            when the server cannot write a log file. Scheduled GitHub Actions builds appear in the
-            Automation panel.
+            Nothing yet. Preview or build a playlist from a routine card — results stay in this
+            browser tab. Scheduled GitHub Actions builds appear in the Automation panel.
           </p>
         ) : (
           <ol className="divide-y">
@@ -62,7 +61,10 @@ export function RunLog({ runs }: { runs: Run[] }) {
                       </Badge>
                     </div>
                     <p className="mt-0.5 text-sm text-muted-foreground">
-                      {run.error ?? `${run.videos.length} videos · ${summarize(run.ops)}`}
+                      {run.error ??
+                        (run.dryRun
+                          ? `${run.videos.length} videos · checked channels, nothing written to YouTube`
+                          : `${run.videos.length} videos · ${summarize(run.ops)}`)}
                     </p>
                     {run.ops
                       .map((op) => formatOpDetail(op))

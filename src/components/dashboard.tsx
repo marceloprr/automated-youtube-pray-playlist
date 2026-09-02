@@ -12,8 +12,40 @@ import { RunLog } from "@/components/run-log";
 import { fetchPlan, fetchState, patchRoutine, runRoutine } from "@/lib/client";
 import type { AppState } from "@/lib/client";
 import { loadSessionRuns, mergeRuns, rememberSessionRun } from "@/lib/session-runs";
+import { previewRunFromPlan } from "@/lib/preview-run";
 import type { RoutineConfig, RoutinePlan, Run } from "@/lib/types";
 import { runsOnDay } from "@/lib/time";
+
+type PreviewLog = {
+  at: string;
+  videoCount: number;
+  emptySlots: string[];
+  warnings: string[];
+};
+
+function describePreview(plan: RoutinePlan): { level: "success" | "warning"; message: string; description?: string } {
+  const emptySlots = plan.slots.filter((slot) => !slot.videos.length).map((slot) => slot.label);
+  const videoLabel = `${plan.videos.length} video${plan.videos.length === 1 ? "" : "s"}`;
+  if (plan.warnings.length) {
+    return {
+      level: "warning",
+      message: `Preview ready · ${videoLabel}`,
+      description: plan.warnings[0],
+    };
+  }
+  if (emptySlots.length) {
+    return {
+      level: "warning",
+      message: `Preview ready · ${videoLabel}`,
+      description: `Still waiting on: ${emptySlots.join(", ")}`,
+    };
+  }
+  return {
+    level: "success",
+    message: `Preview ready · ${videoLabel}`,
+    description: plan.playlistTitle,
+  };
+}
 
 const WRITE_LABEL = {
   youtube: {
@@ -32,6 +64,7 @@ export function Dashboard() {
   const [error, setError] = useState<string | null>(null);
   const [plans, setPlans] = useState<Record<string, RoutinePlan>>({});
   const [planLoading, setPlanLoading] = useState<Record<string, boolean>>({});
+  const [previewLogs, setPreviewLogs] = useState<Record<string, PreviewLog>>({});
   const [busy, setBusy] = useState<Record<string, boolean>>({});
   const [sessionRuns, setSessionRuns] = useState<Run[]>([]);
   const [editing, setEditing] = useState<string | null>(null);
@@ -62,21 +95,58 @@ export function Dashboard() {
     }
   }, []);
 
-  const loadPlan = useCallback(async (routine: RoutineConfig) => {
+  const loadPlan = useCallback(async (routine: RoutineConfig, options: { announce?: boolean } = {}) => {
     if (!routine.enabled || !runsOnDay(routine, routine.timezone)) {
       setPlans((p) => {
         const next = { ...p };
         delete next[routine.id];
         return next;
       });
+      if (options.announce) {
+        toast.info(`${routine.name} is not scheduled today`);
+      }
       return;
     }
+
+    const toastId = options.announce
+      ? toast.loading(`Checking channels for ${routine.name}…`, {
+          description: "Looking for today's uploads — nothing is written to YouTube.",
+        })
+      : undefined;
+
     setPlanLoading((p) => ({ ...p, [routine.id]: true }));
     try {
       const plan = await fetchPlan(routine.id);
-      if (mounted.current) setPlans((p) => ({ ...p, [routine.id]: plan }));
+      if (!mounted.current) return;
+
+      setPlans((p) => ({ ...p, [routine.id]: plan }));
+      const emptySlots = plan.slots.filter((slot) => !slot.videos.length).map((slot) => slot.label);
+      setPreviewLogs((logs) => ({
+        ...logs,
+        [routine.id]: {
+          at: plan.generatedAt,
+          videoCount: plan.videos.length,
+          emptySlots,
+          warnings: plan.warnings,
+        },
+      }));
+
+      if (options.announce) {
+        setSessionRuns(rememberSessionRun(previewRunFromPlan(plan)));
+      }
+
+      if (toastId) {
+        const summary = describePreview(plan);
+        if (summary.level === "warning") {
+          toast.warning(summary.message, { id: toastId, description: summary.description });
+        } else {
+          toast.success(summary.message, { id: toastId, description: summary.description });
+        }
+      }
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Could not build the preview");
+      const message = e instanceof Error ? e.message : "Could not build the preview";
+      if (toastId) toast.error(message, { id: toastId });
+      else toast.error(message);
     } finally {
       if (mounted.current) setPlanLoading((p) => ({ ...p, [routine.id]: false }));
     }
@@ -192,6 +262,7 @@ export function Dashboard() {
               routine={routine}
               schedule={state.schedules.find((s) => s.routineId === routine.id)}
               plan={plans[routine.id]}
+              previewLog={previewLogs[routine.id]}
               planLoading={Boolean(planLoading[routine.id])}
               lastRun={activityRuns.find((r) => r.routineId === routine.id && !r.dryRun)}
               busy={Boolean(busy[routine.id])}
@@ -199,7 +270,7 @@ export function Dashboard() {
               onRun={(notify) => void build(routine.id, notify)}
               onRefresh={() => {
                 const current = state.routines.find((r) => r.id === routine.id);
-                if (current) void loadPlan(current);
+                if (current) void loadPlan(current, { announce: true });
               }}
               onEdit={() => setEditing(routine.id)}
             />
