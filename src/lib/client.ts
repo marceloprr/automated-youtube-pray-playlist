@@ -51,15 +51,24 @@ export async function patchRoutine(
   return body.routine;
 }
 
-export async function runRoutine(routineId: string, dryRun = false): Promise<Run> {
-  const body = await parse<{ run: Run }>(
+export type RunResult = {
+  run: Run;
+  emailSent?: boolean;
+  emailError?: string;
+};
+
+export async function runRoutine(
+  routineId: string,
+  options: { dryRun?: boolean; notify?: boolean } = {},
+): Promise<RunResult> {
+  const body = await parse<RunResult>(
     await fetch(withBasePath(`/api/run/${routineId}`), {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ dryRun }),
+      body: JSON.stringify({ dryRun: options.dryRun, notify: options.notify }),
     }),
   );
-  return body.run;
+  return body;
 }
 
 export async function resolveChannel(query: string): Promise<ChannelRef> {

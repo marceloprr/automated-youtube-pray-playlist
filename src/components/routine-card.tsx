@@ -18,6 +18,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
@@ -81,13 +82,14 @@ export function RoutineCard({
   lastRun?: Run;
   busy: boolean;
   onToggle: (enabled: boolean) => void;
-  onRun: () => void;
+  onRun: (notify: boolean) => void;
   onRefresh: () => void;
   onEdit: () => void;
 }) {
   const accent = ACCENTS[routine.emoji === "sunrise" ? "sunrise" : "sun"];
   const Icon = accent.icon;
   const [showWarnings, setShowWarnings] = useState(true);
+  const [notifyEmail, setNotifyEmail] = useState(false);
   // A simulated playlist has no page on YouTube, so only link out to a real one.
   const playlistUrl = youtubePlaylistUrl(routine.playlistId);
   const listenUrl = adHocPlaylistUrl((plan?.videos ?? []).map((v) => v.videoId));
@@ -234,41 +236,58 @@ export function RoutineCard({
         )}
       </CardContent>
 
-      <CardFooter className="gap-2 border-t bg-muted/30 px-5 py-3">
-        {listenUrl ? (
-          <Button size="sm" asChild>
-            <a href={listenUrl} target="_blank" rel="noreferrer">
+      <CardFooter className="flex-col items-stretch gap-3 border-t bg-muted/30 px-5 py-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {listenUrl ? (
+            <Button size="sm" asChild>
+              <a href={listenUrl} target="_blank" rel="noreferrer">
+                <Play className="size-4" />
+                Listen
+              </a>
+            </Button>
+          ) : (
+            <Button size="sm" disabled>
               <Play className="size-4" />
               Listen
-            </a>
+            </Button>
+          )}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => onRun(notifyEmail)}
+            disabled={busy || offToday}
+          >
+            {busy ? <Loader2 className="size-4 animate-spin" /> : <RotateCw className="size-4" />}
+            Build now
           </Button>
-        ) : (
-          <Button size="sm" disabled>
-            <Play className="size-4" />
-            Listen
+          <Button variant="ghost" size="sm" onClick={onRefresh} disabled={planLoading || offToday}>
+            <RefreshCw className={cn("size-4", planLoading && "animate-spin")} />
+            <span className="hidden sm:inline">Preview</span>
           </Button>
-        )}
-        <Button variant="ghost" size="sm" onClick={onRun} disabled={busy || offToday}>
-          {busy ? <Loader2 className="size-4 animate-spin" /> : <RotateCw className="size-4" />}
-          Build now
-        </Button>
-        <Button variant="ghost" size="sm" onClick={onRefresh} disabled={planLoading || offToday}>
-          <RefreshCw className={cn("size-4", planLoading && "animate-spin")} />
-          <span className="hidden sm:inline">Preview</span>
-        </Button>
-        <div className="flex-1" />
-        {playlistUrl && (
-          <Button variant="ghost" size="sm" asChild>
-            <a href={playlistUrl} target="_blank" rel="noreferrer">
-              <ExternalLink className="size-4" />
-              <span className="hidden sm:inline">YouTube</span>
-            </a>
+          <div className="flex-1" />
+          {playlistUrl && (
+            <Button variant="ghost" size="sm" asChild>
+              <a href={playlistUrl} target="_blank" rel="noreferrer">
+                <ExternalLink className="size-4" />
+                <span className="hidden sm:inline">YouTube</span>
+              </a>
+            </Button>
+          )}
+          <Button variant="ghost" size="sm" onClick={onEdit}>
+            <Pencil className="size-4" />
+            <span className="hidden sm:inline">Edit</span>
           </Button>
-        )}
-        <Button variant="ghost" size="sm" onClick={onEdit}>
-          <Pencil className="size-4" />
-          <span className="hidden sm:inline">Edit</span>
-        </Button>
+        </div>
+        <Label className="w-fit cursor-pointer text-xs font-normal text-muted-foreground">
+          <input
+            type="checkbox"
+            checked={notifyEmail}
+            onChange={(event) => setNotifyEmail(event.target.checked)}
+            disabled={busy || offToday}
+            className="size-3.5 rounded border accent-primary"
+          />
+          Send email report
+        </Label>
       </CardFooter>
     </Card>
   );

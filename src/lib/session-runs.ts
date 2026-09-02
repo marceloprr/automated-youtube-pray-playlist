@@ -28,14 +28,14 @@ export function rememberSessionRun(run: Run): Run[] {
   return runs;
 }
 
-/** Server runs win when both sides logged the same build. */
+/** Merge browser-persisted runs with server runs; session entries fill gaps on serverless. */
 export function mergeRuns(sessionRuns: Run[], serverRuns: Run[]): Run[] {
-  const seen = new Set<string>();
-  const merged: Run[] = [];
-  for (const run of [...sessionRuns, ...serverRuns]) {
-    if (seen.has(run.id)) continue;
-    seen.add(run.id);
-    merged.push(run);
+  const byId = new Map<string, Run>();
+  for (const run of serverRuns) byId.set(run.id, run);
+  for (const run of sessionRuns) {
+    if (!byId.has(run.id)) byId.set(run.id, run);
   }
-  return merged.slice(0, MAX_RUNS);
+  return [...byId.values()]
+    .sort((a, b) => new Date(b.finishedAt).getTime() - new Date(a.finishedAt).getTime())
+    .slice(0, MAX_RUNS);
 }
