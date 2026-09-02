@@ -277,6 +277,64 @@ export function reconcile(
   return { ops, removals, final: working.map((i) => i.videoId) };
 }
 
+/** Drop playlist rows that exceed the desired multiset (duplicates, stale dailies). */
+function extrasToRemove(live: PlaylistItem[], desiredVideoIds: string[]): PlaylistItem[] {
+  const needed = new Map<string, number>();
+  for (const id of desiredVideoIds) needed.set(id, (needed.get(id) ?? 0) + 1);
+
+  const extras: PlaylistItem[] = [];
+  for (let i = live.length - 1; i >= 0; i -= 1) {
+    const item = live[i];
+    const count = needed.get(item.videoId) ?? 0;
+    if (count > 0) {
+      needed.set(item.videoId, count - 1);
+    } else {
+      extras.push(item);
+    }
+  }
+  return extras;
+}
+
+/**
+ * Apply reconcile results to YouTube. Finds each desired video anywhere in the
+ * playlist before adding — YouTube duplicates on insert when the video already
+ * exists at another position (e.g. Couraça still at index 1 after slot 0 changes).
+ */
+async function applyPlaylistChanges(
+  client: YouTubeClient,
+  playlistId: string,
+  removals: PlaylistItem[],
+  desiredVideoIds: string[],
+): Promise<void> {
+  for (const item of removals) {
+    await client.removePlaylistItem(item.playlistItemId);
+  }
+
+  for (let target = 0; target < desiredVideoIds.length; target += 1) {
+    const videoId = desiredVideoIds[target];
+    let live = await client.listPlaylistItems(playlistId);
+
+    if (live[target]?.videoId === videoId) continue;
+
+    const at = live.findIndex((item) => item.videoId === videoId);
+    if (at === -1) {
+      await client.addPlaylistItem(playlistId, videoId, target);
+    } else {
+      await client.movePlaylistItem({
+        playlistItemId: live[at].playlistItemId,
+        playlistId,
+        videoId,
+        position: target,
+      });
+    }
+  }
+
+  const live = await client.listPlaylistItems(playlistId);
+  for (const item of extrasToRemove(live, desiredVideoIds)) {
+    await client.removePlaylistItem(item.playlistItemId);
+  }
+}
+
 /**
  * Remember the title and thumbnail of pinned videos so the dashboard renders
  * them instantly, and keeps rendering them if YouTube is unreachable.
@@ -476,26 +534,7 @@ export async function syncRoutine(routineId: string, options: SyncOptions = {}):
     }
 
     if (!dryRun && playlistId) {
-      for (const item of removals) await client.removePlaylistItem(item.playlistItemId);
-
-      let live = await client.listPlaylistItems(playlistId);
-      for (let target = 0; target < desired.length; target += 1) {
-        const videoId = desired[target];
-        const at = live.findIndex((item, index) => index >= target && item.videoId === videoId);
-        if (at === -1) {
-          await client.addPlaylistItem(playlistId, videoId, target);
-        } else if (at !== target) {
-          await client.movePlaylistItem({
-            playlistItemId: live[at].playlistItemId,
-            playlistId,
-            videoId,
-            position: target,
-          });
-        } else {
-          continue;
-        }
-        live = await client.listPlaylistItems(playlistId);
-      }
+      await applyPlaylistChanges(client, playlistId, removals, desired);
     }
 
     const changed = playlistChanged;
