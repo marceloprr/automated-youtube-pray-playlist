@@ -1,5 +1,6 @@
 import type { Run } from "@/lib/types";
 import type { RoutineSchedule } from "@/lib/scheduler";
+import { formatOpsDetails, formatOpsDetailsHtml } from "@/lib/op-details";
 
 const STATUS_LABEL = {
   success: "Built",
@@ -35,6 +36,7 @@ function formatRunText(run: Run): string[] {
     lines.push("Videos: (none)");
   }
   lines.push(`Changes: ${summarizeOps(run)}`);
+  lines.push(...formatOpsDetails(run));
   for (const warning of run.warnings) lines.push(`Note: ${warning}`);
   if (run.error) lines.push(`Error: ${run.error}`);
   return lines;
@@ -64,6 +66,7 @@ function formatRunHtml(run: Run): string {
     playlist,
     items ? `<ol>${items}</ol>` : "<p>No videos.</p>",
     `<p><strong>Changes:</strong> ${escapeHtml(summarizeOps(run))}</p>`,
+    formatOpsDetailsHtml(run),
     warnings ? `<ul>${warnings}</ul>` : "",
     run.error ? `<p><strong>Error:</strong> ${escapeHtml(run.error)}</p>` : "",
   ]

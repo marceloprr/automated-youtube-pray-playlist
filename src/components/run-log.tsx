@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatRelative } from "@/lib/time";
 import { cn } from "@/lib/utils";
+import { formatOpDetail } from "@/lib/op-details";
 import type { PlaylistOp, Run } from "@/lib/types";
 
 function summarize(ops: PlaylistOp[]): string {
@@ -61,6 +62,17 @@ export function RunLog({ runs, ephemeral = false }: { runs: Run[]; ephemeral?: b
                     <p className="mt-0.5 text-sm text-muted-foreground">
                       {run.error ?? `${run.videos.length} videos · ${summarize(run.ops)}`}
                     </p>
+                    {run.ops
+                      .map((op) => formatOpDetail(op))
+                      .filter((line): line is string => Boolean(line))
+                      .map((line, index) => (
+                        <p
+                          key={`${run.id}-op-${index}`}
+                          className="mt-0.5 font-mono text-xs text-muted-foreground"
+                        >
+                          {line}
+                        </p>
+                      ))}
                     {run.warnings.map((warning, index) => (
                       <p key={`${run.id}-warning-${index}`} className="mt-0.5 text-xs text-amber-700 dark:text-amber-400">
                         {warning}

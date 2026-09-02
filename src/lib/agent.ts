@@ -3,6 +3,7 @@ import { formatLongDate, localDateKey, runsOnDay } from "@/lib/time";
 import type {
   PlaylistItem,
   PlaylistOp,
+  ReconcileSnapshot,
   ResolvedSlot,
   RoutineConfig,
   RoutinePlan,
@@ -147,6 +148,54 @@ export async function planRoutine(
   };
 }
 
+type ReconcileContext = {
+  titleById: Map<string, string>;
+  slotByVideoId: Map<string, { label: string; kind: ResolvedSlot["kind"] }>;
+};
+
+function buildReconcileContext(plan: RoutinePlan): ReconcileContext {
+  const titleById = new Map<string, string>();
+  const slotByVideoId = new Map<string, { label: string; kind: ResolvedSlot["kind"] }>();
+  for (const slot of plan.slots) {
+    for (const video of slot.videos) {
+      titleById.set(video.videoId, video.title);
+      slotByVideoId.set(video.videoId, { label: slot.label, kind: slot.kind });
+    }
+  }
+  return { titleById, slotByVideoId };
+}
+
+function slotReason(
+  slot: { label: string; kind: ResolvedSlot["kind"] } | undefined,
+): string {
+  if (!slot) return "today's plan";
+  return slot.kind === "fixed" ? `pinned slot "${slot.label}"` : `daily slot "${slot.label}"`;
+}
+
+function videoLabel(videoId: string, context: ReconcileContext): string {
+  return context.titleById.get(videoId) ?? videoId;
+}
+
+function buildReconcileSnapshot(
+  current: PlaylistItem[],
+  desiredVideoIds: string[],
+  context: ReconcileContext,
+): ReconcileSnapshot {
+  return {
+    current: current.map((item, position) => ({
+      videoId: item.videoId,
+      title: context.titleById.get(item.videoId),
+      position,
+    })),
+    desired: desiredVideoIds.map((videoId, position) => ({
+      videoId,
+      title: context.titleById.get(videoId),
+      position,
+      slotLabel: context.slotByVideoId.get(videoId)?.label,
+    })),
+  };
+}
+
 /**
  * Minimal set of add/remove/move operations that turns `current` into
  * `desiredVideoIds`, simulated against a working copy so dry runs are exact.
@@ -154,6 +203,7 @@ export async function planRoutine(
 export function reconcile(
   current: PlaylistItem[],
   desiredVideoIds: string[],
+  context?: ReconcileContext,
 ): { ops: PlaylistOp[]; removals: PlaylistItem[]; final: string[] } {
   const working = current.map((i) => ({ ...i }));
   const ops: PlaylistOp[] = [];
@@ -168,7 +218,19 @@ export function reconcile(
       wanted.set(working[i].videoId, budget - 1);
     } else {
       removals.push(working[i]);
-      ops.push({ action: "remove", videoId: working[i].videoId, from: i });
+      const videoId = working[i].videoId;
+      const title = context ? videoLabel(videoId, context) : undefined;
+      const inPlan = context?.slotByVideoId.has(videoId);
+      const reason = inPlan
+        ? `duplicate — only one copy needed in today's plan`
+        : `not in today's plan — no longer required`;
+      ops.push({
+        action: "remove",
+        videoId,
+        title,
+        from: i,
+        reason,
+      });
       working.splice(i, 1);
     }
   }
@@ -177,16 +239,39 @@ export function reconcile(
     const at = working.findIndex((item, index) => index >= target && item.videoId === videoId);
     if (at === -1) {
       working.splice(target, 0, { playlistItemId: `pending-${target}-${videoId}`, videoId });
-      ops.push({ action: "add", videoId, to: target });
+      const title = context ? videoLabel(videoId, context) : undefined;
+      const slot = context?.slotByVideoId.get(videoId);
+      ops.push({
+        action: "add",
+        videoId,
+        title,
+        to: target,
+        reason: `missing at position ${target + 1} — required by ${slotReason(slot)}`,
+      });
       return;
     }
     if (at === target) {
-      ops.push({ action: "keep", videoId, to: target });
+      const title = context ? videoLabel(videoId, context) : undefined;
+      ops.push({
+        action: "keep",
+        videoId,
+        title,
+        to: target,
+        reason: `already at position ${target + 1}`,
+      });
       return;
     }
     const [item] = working.splice(at, 1);
     working.splice(target, 0, item);
-    ops.push({ action: "move", videoId, from: at, to: target });
+    const title = context ? videoLabel(videoId, context) : undefined;
+    ops.push({
+      action: "move",
+      videoId,
+      title,
+      from: at,
+      to: target,
+      reason: `wrong position — was ${at + 1}, should be ${target + 1}`,
+    });
   });
 
   return { ops, removals, final: working.map((i) => i.videoId) };
@@ -325,7 +410,20 @@ export async function syncRoutine(routineId: string, options: SyncOptions = {}):
 
     const current = playlistId && !dryRun ? await client.listPlaylistItems(playlistId) : [];
     const desired = plan.videos.map((v) => v.videoId);
-    const { ops: diffOps, removals } = reconcile(current, desired);
+    const reconcileContext = buildReconcileContext(plan);
+    const unknownIds = current
+      .map((item) => item.videoId)
+      .filter((videoId) => !reconcileContext.titleById.has(videoId));
+    if (unknownIds.length) {
+      try {
+        const fetched = await client.getVideos(unknownIds);
+        for (const video of fetched) reconcileContext.titleById.set(video.videoId, video.title);
+      } catch {
+        // Titles for removed videos are optional; IDs are still logged.
+      }
+    }
+    const reconcileSnapshot = buildReconcileSnapshot(current, desired, reconcileContext);
+    const { ops: diffOps, removals } = reconcile(current, desired, reconcileContext);
     ops.push(...diffOps);
 
     const itemsChanged = diffOps.some((op) => op.action !== "keep");
@@ -349,7 +447,14 @@ export async function syncRoutine(routineId: string, options: SyncOptions = {}):
         playlistTitle: plan.playlistTitle,
         playlistUrl: `https://www.youtube.com/playlist?list=${playlistId}`,
         videos: plan.videos,
-        ops: [{ action: "keep", title: "Already up to date" }],
+        reconcile: reconcileSnapshot,
+        ops: [
+          {
+            action: "keep",
+            title: "Already up to date",
+            reason: "playlist already matches today's plan — no add/remove/move needed",
+          },
+        ],
         warnings: publishWarnings,
         awaitingUpload: plan.blocking,
       });
@@ -405,7 +510,16 @@ export async function syncRoutine(routineId: string, options: SyncOptions = {}):
       playlistTitle: plan.playlistTitle,
       playlistUrl: playlistId ? `https://www.youtube.com/playlist?list=${playlistId}` : undefined,
       videos: plan.videos,
-      ops: changed ? ops : [{ action: "keep", title: "Already up to date" }],
+      reconcile: reconcileSnapshot,
+      ops: changed
+        ? ops
+        : [
+            {
+              action: "keep",
+              title: "Already up to date",
+              reason: "playlist already matches today's plan — no add/remove/move needed",
+            },
+          ],
       warnings: publishWarnings,
       awaitingUpload: plan.blocking,
     });

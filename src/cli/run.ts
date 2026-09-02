@@ -15,6 +15,7 @@ import { runCatchUpRoutines, runDueRoutines } from "@/lib/scheduler";
 import type { RoutineSchedule } from "@/lib/scheduler";
 import type { Run } from "@/lib/types";
 import { runsOnDay } from "@/lib/time";
+import { formatOpsDetails } from "@/lib/op-details";
 import { credentialStatus } from "@/lib/youtube";
 
 type Options = {
@@ -76,10 +77,15 @@ function report(run: Run): void {
   console.log("-".repeat(heading.length));
   if (run.playlistUrl) console.log(`playlist  ${run.playlistUrl}`);
   for (const [index, video] of run.videos.entries()) {
-    console.log(`  ${index + 1}. ${video.title}`);
+    console.log(`  ${index + 1}. ${video.title} (${video.videoId})`);
   }
-  const changes = run.ops.filter((op) => op.action !== "keep");
-  console.log(changes.length ? `changes   ${changes.map((o) => o.action).join(", ")}` : "changes   none");
+  const actionChanges = run.ops.filter((op) => op.action !== "keep");
+  console.log(
+    actionChanges.length
+      ? `changes   ${actionChanges.map((o) => o.action).join(", ")}`
+      : "changes   none",
+  );
+  for (const line of formatOpsDetails(run)) console.log(line);
   for (const warning of run.warnings) console.log(`warning   ${warning}`);
   if (run.error) console.log(`error     ${run.error}`);
 }
