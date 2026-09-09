@@ -32,6 +32,7 @@ export function sanitizeItem(raw: unknown, existing?: RoutineItem): RoutineItem 
         : existing?.kind === "fixed" && existing.videoId === videoId
           ? existing.cached
           : undefined;
+    const activeUntil = str(input.activeUntil, "", 10).trim();
     return {
       id: str(input.id, makeId("item"), 64),
       kind: "fixed",
@@ -40,6 +41,7 @@ export function sanitizeItem(raw: unknown, existing?: RoutineItem): RoutineItem 
       cached,
       weekdaysOnly: input.weekdaysOnly === true ? true : undefined,
       weekendsOnly: input.weekendsOnly === true ? true : undefined,
+      activeUntil: /^\d{4}-\d{2}-\d{2}$/.test(activeUntil) ? activeUntil : undefined,
     };
   }
 
@@ -54,6 +56,7 @@ export function sanitizeItem(raw: unknown, existing?: RoutineItem): RoutineItem 
   if (!channelId || !uploadsPlaylistId) return null;
 
   const titleFilter = str(input.titleFilter, "", 120).trim();
+  const activeUntil = str(input.activeUntil, "", 10).trim();
   return {
     id: str(input.id, makeId("item"), 64),
     kind: "latest",
@@ -73,6 +76,7 @@ export function sanitizeItem(raw: unknown, existing?: RoutineItem): RoutineItem 
     required: input.required !== false,
     weekdaysOnly: input.weekdaysOnly === true ? true : undefined,
     weekendsOnly: input.weekendsOnly === true ? true : undefined,
+    activeUntil: /^\d{4}-\d{2}-\d{2}$/.test(activeUntil) ? activeUntil : undefined,
   };
 }
 

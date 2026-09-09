@@ -15,7 +15,7 @@ import { getStore } from "@/lib/store";
 import { runCatchUpRoutines, runDueRoutines } from "@/lib/scheduler";
 import type { RoutineSchedule } from "@/lib/scheduler";
 import type { Run } from "@/lib/types";
-import { runsOnDay } from "@/lib/time";
+import { hasActiveSlotsToday, runsOnDay } from "@/lib/time";
 import { formatOpsDetails } from "@/lib/op-details";
 import { credentialStatus } from "@/lib/youtube";
 
@@ -140,6 +140,19 @@ async function main() {
         dueSince: "",
         shouldRun: false,
         reason: "Not scheduled today",
+      };
+      skipped.push(skip);
+      console.log(`skipped   ${routineId} — ${skip.reason}`);
+      continue;
+    }
+    if (routine && !hasActiveSlotsToday(routine)) {
+      const skip: RoutineSchedule = {
+        routineId,
+        enabled: routine.enabled,
+        nextRunAt: "",
+        dueSince: "",
+        shouldRun: false,
+        reason: "No slots scheduled today",
       };
       skipped.push(skip);
       console.log(`skipped   ${routineId} — ${skip.reason}`);

@@ -86,6 +86,18 @@ export const MORNING: RoutineConfig = {
       titleFilter: "quaresma de são miguel",
       required: true,
     },
+    {
+      id: "morning-novena-dores",
+      kind: "latest",
+      label: "Novena Nossa Senhora das Dores",
+      weekendsOnly: true,
+      channel: PADRE_ALEX,
+      maxVideos: 1,
+      maxAgeHours: 24,
+      titleFilter: "nossa senhora das dores",
+      required: false,
+      activeUntil: "2026-09-14",
+    },
   ],
 };
 
@@ -130,6 +142,18 @@ export const AFTERNOON: RoutineConfig = {
       maxAgeHours: 22,
       titleFilter: "quaresma de são miguel",
       required: true,
+    },
+    {
+      id: "afternoon-novena-dores",
+      kind: "latest",
+      label: "Novena Nossa Senhora das Dores",
+      weekdaysOnly: true,
+      channel: PADRE_ALEX,
+      maxVideos: 1,
+      maxAgeHours: 24,
+      titleFilter: "nossa senhora das dores",
+      required: false,
+      activeUntil: "2026-09-14",
     },
   ],
 };
