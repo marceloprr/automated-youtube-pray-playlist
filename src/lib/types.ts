@@ -29,6 +29,11 @@ type ItemSchedule = {
   weekdaysOnly?: boolean;
   /** When true, this slot runs only on Saturday and Sunday. */
   weekendsOnly?: boolean;
+  /**
+   * Inclusive end date (YYYY-MM-DD) in the routine timezone. After this day the
+   * slot is skipped — useful for seasonal novenas.
+   */
+  activeUntil?: string;
 };
 
 export type FixedItem = {

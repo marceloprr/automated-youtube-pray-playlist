@@ -1,6 +1,15 @@
 import { syncRoutine } from "@/lib/agent";
 import { getStore } from "@/lib/store";
-import { lastOccurrence, localDateKey, nextOccurrence, parseHhMm, runsOnDay, zonedParts, zonedTimeToInstant } from "@/lib/time";
+import {
+  hasActiveSlotsToday,
+  lastOccurrence,
+  localDateKey,
+  nextOccurrence,
+  parseHhMm,
+  runsOnDay,
+  zonedParts,
+  zonedTimeToInstant,
+} from "@/lib/time";
 import type { RoutineConfig, Run, RunTrigger } from "@/lib/types";
 
 const RETRY_INTERVAL_MS = 10 * 60_000;
@@ -42,6 +51,10 @@ export function evaluateRoutine(
 
   if (!runsOnDay(routine, routine.timezone, now)) {
     return { ...info, shouldRun: false, reason: "Not scheduled today" };
+  }
+
+  if (!hasActiveSlotsToday(routine, now)) {
+    return { ...info, shouldRun: false, reason: "No slots scheduled today" };
   }
 
   // `due` is the most recent scheduled slot, which belongs to yesterday until

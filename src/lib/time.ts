@@ -85,19 +85,37 @@ export function isWeekend(date: Date, timeZone: string): boolean {
 
 /** Whether a routine or slot runs on this calendar day in the given timezone. */
 export function runsOnDay(
-  schedule: { weekdaysOnly?: boolean; weekendsOnly?: boolean },
+  schedule: { weekdaysOnly?: boolean; weekendsOnly?: boolean; activeUntil?: string },
   timeZone: string,
   now: Date = new Date(),
 ): boolean {
   const weekend = isWeekend(now, timeZone);
   if (schedule.weekdaysOnly && weekend) return false;
   if (schedule.weekendsOnly && !weekend) return false;
+  if (schedule.activeUntil) {
+    const until = schedule.activeUntil.trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(until) && localDateKey(now, timeZone) > until) {
+      return false;
+    }
+  }
   return true;
+}
+
+/** True when at least one slot would be considered today (after weekday/date filters). */
+export function hasActiveSlotsToday(
+  routine: {
+    items: { weekdaysOnly?: boolean; weekendsOnly?: boolean; activeUntil?: string }[];
+    timezone: string;
+  },
+  now: Date = new Date(),
+): boolean {
+  return routine.items.some((item) => runsOnDay(item, routine.timezone, now));
 }
 
 export function itemScheduleLabel(item: {
   weekdaysOnly?: boolean;
   weekendsOnly?: boolean;
+  activeUntil?: string;
 }): "Mon–Fri" | "Sat–Sun" | null {
   if (item.weekendsOnly) return "Sat–Sun";
   if (item.weekdaysOnly) return "Mon–Fri";

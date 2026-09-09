@@ -75,6 +75,23 @@
           "maxAgeHours": 22,
           "titleFilter": "quaresma de são miguel",
           "required": true
+        },
+        {
+          "id": "morning-novena-dores",
+          "kind": "latest",
+          "label": "Novena Nossa Senhora das Dores",
+          "weekendsOnly": true,
+          "channel": {
+            "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
+            "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",
+            "title": "Padre Alex Nogueira",
+            "handle": "@padrealexnogueira"
+          },
+          "maxVideos": 1,
+          "maxAgeHours": 24,
+          "titleFilter": "nossa senhora das dores",
+          "required": false,
+          "activeUntil": "2026-09-14"
         }
       ]
     },
@@ -126,6 +143,23 @@
           "maxAgeHours": 22,
           "titleFilter": "quaresma de são miguel",
           "required": true
+        },
+        {
+          "id": "afternoon-novena-dores",
+          "kind": "latest",
+          "label": "Novena Nossa Senhora das Dores",
+          "weekdaysOnly": true,
+          "channel": {
+            "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
+            "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",
+            "title": "Padre Alex Nogueira",
+            "handle": "@padrealexnogueira"
+          },
+          "maxVideos": 1,
+          "maxAgeHours": 24,
+          "titleFilter": "nossa senhora das dores",
+          "required": false,
+          "activeUntil": "2026-09-14"
         }
       ]
     }

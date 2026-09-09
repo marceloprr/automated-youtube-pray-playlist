@@ -236,6 +236,11 @@ export function RoutineEditor({ routine, timezones, open, onOpenChange, onSave }
                             {itemScheduleMode(item) === "weekdays" ? "Mon–Fri" : "Sat–Sun"}
                           </Badge>
                         )}
+                        {item.activeUntil && (
+                          <Badge variant="outline" className="font-normal">
+                            until {item.activeUntil}
+                          </Badge>
+                        )}
                         <Input
                           value={item.label}
                           onChange={(e) => updateItem(item.id, { label: e.target.value })}
@@ -316,6 +321,19 @@ export function RoutineEditor({ routine, timezones, open, onOpenChange, onSave }
                           </SelectContent>
                         </Select>
                       </div>
+                      <div className="space-y-1.5">
+                        <Label className="text-xs">Active until (optional)</Label>
+                        <Input
+                          type="date"
+                          value={item.activeUntil ?? ""}
+                          onChange={(e) =>
+                            updateItem(item.id, {
+                              activeUntil: e.target.value || undefined,
+                            })
+                          }
+                          className="h-9"
+                        />
+                      </div>
                     </div>
                   )}
 
@@ -378,6 +396,19 @@ export function RoutineEditor({ routine, timezones, open, onOpenChange, onSave }
                             <SelectItem value="weekends">Weekends only (Sat–Sun)</SelectItem>
                           </SelectContent>
                         </Select>
+                      </div>
+                      <div className="space-y-1.5 sm:col-span-3">
+                        <Label className="text-xs">Active until (optional)</Label>
+                        <Input
+                          type="date"
+                          value={item.activeUntil ?? ""}
+                          onChange={(e) =>
+                            updateItem(item.id, {
+                              activeUntil: e.target.value || undefined,
+                            })
+                          }
+                          className="h-9"
+                        />
                       </div>
                     </div>
                   )}
