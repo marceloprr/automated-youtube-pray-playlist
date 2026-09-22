@@ -651,8 +651,8 @@ export function RoutineEditor({ routine, timezones, open, onOpenChange, onSave }
                 />
                 <p className="text-xs text-muted-foreground">
                   Placeholders: <code>{"{date}"}</code>, <code>{"{date_short}"}</code>,{" "}
-                  <code>{"{weekday}"}</code>, <code>{"{count}"}</code>, <code>{"{tracklist}"}</code>,{" "}
-                  <code>{"{timestamp}"}</code>
+                  <code>{"{weekday}"}</code>, <code>{"{count}"}</code>, <code>{"{duration}"}</code>,{" "}
+                  <code>{"{tracklist}"}</code>, <code>{"{timestamp}"}</code>
                 </p>
               </div>
             </TabsContent>

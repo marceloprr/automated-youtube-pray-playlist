@@ -93,7 +93,7 @@ Per-slot settings worth knowing:
   instead. Uncheck it for optional extras.
 
 Playlist titles and descriptions are templates. Available placeholders: `{date}`, `{date_short}`,
-`{weekday}`, `{count}`, `{tracklist}`, `{timestamp}`. Dates are rendered in the routine's language,
+`{weekday}`, `{count}`, `{duration}`, `{tracklist}`, `{timestamp}`. Dates are rendered in the routine's language,
 Portuguese by default — *Oração da Manhã — sexta-feira, 28 de agosto de 2026*.
 
 You can either keep refreshing one playlist forever (default — the link you bookmark never changes)

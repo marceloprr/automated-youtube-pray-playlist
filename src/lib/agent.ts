@@ -13,7 +13,7 @@ import type {
   VideoRef,
 } from "@/lib/types";
 import type { PlaylistMeta, YouTubeClient } from "@/lib/youtube/client";
-import { matchesTitleFilter } from "@/lib/youtube/client";
+import { matchesTitleFilter, sumDurationLabels } from "@/lib/youtube/client";
 import { getYouTubeClient } from "@/lib/youtube";
 
 const UPLOAD_SCAN_SIZE = 25;
@@ -30,6 +30,7 @@ function renderTemplate(
     dateStyle: "medium",
     timeStyle: "short",
   }).format(now);
+  const duration = sumDurationLabels(videos.map((v) => v.durationLabel)) ?? "";
 
   return template
     .replaceAll("{date}", formatLongDate(now, routine.timezone, locale))
@@ -40,8 +41,29 @@ function renderTemplate(
     )
     .replaceAll("{routine}", routine.name)
     .replaceAll("{count}", String(videos.length))
+    .replaceAll("{duration}", duration)
     .replaceAll("{tracklist}", tracklist)
-    .replaceAll("{timestamp}", timestamp);
+    .replaceAll("{timestamp}", timestamp)
+    .replace(/\s{2,}/g, " ")
+    .replace(/\(\s*\)/g, "")
+    .trim();
+}
+
+/** Fill missing duration labels so playlist titles can show a total length. */
+async function enrichDurations(client: YouTubeClient, videos: VideoRef[]): Promise<VideoRef[]> {
+  const missing = videos.filter((v) => !v.durationLabel).map((v) => v.videoId);
+  if (!missing.length) return videos;
+  try {
+    const fetched = await client.getVideos(missing);
+    const byId = new Map(fetched.map((v) => [v.videoId, v]));
+    return videos.map((video) => {
+      if (video.durationLabel) return video;
+      const hit = byId.get(video.videoId);
+      return hit?.durationLabel ? { ...video, durationLabel: hit.durationLabel } : video;
+    });
+  } catch {
+    return videos;
+  }
 }
 
 /** Resolve every slot in the routine into the concrete videos for today. */
@@ -134,15 +156,27 @@ export async function planRoutine(
     }
   }
 
+  const withDurations = await enrichDurations(client, videos);
+  if (withDurations !== videos) {
+    const byId = new Map(withDurations.map((v) => [v.videoId, v]));
+    for (const slot of slots) {
+      slot.videos = slot.videos.map((video) => byId.get(video.videoId) ?? video);
+    }
+  }
+
   return {
     routineId: routine.id,
     routineName: routine.name,
     generatedAt: now.toISOString(),
     localDate: localDateKey(now, routine.timezone),
-    playlistTitle: renderTemplate(routine.titleTemplate, { routine, now, videos }),
-    playlistDescription: renderTemplate(routine.descriptionTemplate, { routine, now, videos }),
+    playlistTitle: renderTemplate(routine.titleTemplate, { routine, now, videos: withDurations }),
+    playlistDescription: renderTemplate(routine.descriptionTemplate, {
+      routine,
+      now,
+      videos: withDurations,
+    }),
     slots,
-    videos,
+    videos: withDurations,
     warnings,
     blocking,
   };

@@ -56,8 +56,40 @@ export function formatDuration(iso: string | undefined): string | undefined {
   const hours = Number(m[1] ?? 0);
   const minutes = Number(m[2] ?? 0);
   const seconds = Number(m[3] ?? 0);
+  return formatDurationSeconds(hours * 3600 + minutes * 60 + seconds);
+}
+
+/** Seconds → "4:32" or "1:05:03". */
+export function formatDurationSeconds(totalSeconds: number): string {
+  const safe = Math.max(0, Math.floor(totalSeconds));
+  const hours = Math.floor(safe / 3600);
+  const minutes = Math.floor((safe % 3600) / 60);
+  const seconds = safe % 60;
   const mm = hours ? String(minutes).padStart(2, "0") : String(minutes);
   return `${hours ? `${hours}:` : ""}${mm}:${String(seconds).padStart(2, "0")}`;
+}
+
+/** Parse "4:32" / "1:05:03" labels back to seconds. */
+export function parseDurationLabel(label: string | undefined): number | undefined {
+  if (!label) return undefined;
+  const parts = label.trim().split(":").map((p) => Number(p));
+  if (parts.some((n) => !Number.isFinite(n) || n < 0)) return undefined;
+  if (parts.length === 2) return parts[0] * 60 + parts[1];
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  return undefined;
+}
+
+/** Sum `durationLabel` values; returns undefined when none are known. */
+export function sumDurationLabels(labels: Array<string | undefined>): string | undefined {
+  let total = 0;
+  let any = false;
+  for (const label of labels) {
+    const seconds = parseDurationLabel(label);
+    if (seconds === undefined) continue;
+    total += seconds;
+    any = true;
+  }
+  return any ? formatDurationSeconds(total) : undefined;
 }
 
 /** Lowercase and strip accents, so "Manhã" also matches a title spelled "Manha". */
