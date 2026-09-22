@@ -408,7 +408,7 @@ export async function syncRoutine(routineId: string, options: SyncOptions = {}):
       }
     }
 
-    const current = playlistId && !dryRun ? await client.listPlaylistItems(playlistId) : [];
+    const current = playlistId ? await client.listPlaylistItems(playlistId) : [];
     const desired = plan.videos.map((v) => v.videoId);
     const reconcileContext = buildReconcileContext(plan);
     const unknownIds = current

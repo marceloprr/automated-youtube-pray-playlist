@@ -8,16 +8,18 @@ import { cn } from "@/lib/utils";
 import { formatOpDetail } from "@/lib/op-details";
 import type { PlaylistOp, Run } from "@/lib/types";
 
-function summarize(ops: PlaylistOp[]): string {
+function summarize(ops: PlaylistOp[], simulated = false): string {
   const counts = ops.reduce<Record<string, number>>((acc, op) => {
     acc[op.action] = (acc[op.action] ?? 0) + 1;
     return acc;
   }, {});
   const parts: string[] = [];
-  if (counts["create-playlist"]) parts.push("created the playlist");
-  if (counts.add) parts.push(`${counts.add} added`);
-  if (counts.remove) parts.push(`${counts.remove} removed`);
-  if (counts.move) parts.push(`${counts.move} reordered`);
+  if (counts["create-playlist"]) {
+    parts.push(simulated ? "would create playlist" : "created the playlist");
+  }
+  if (counts.add) parts.push(simulated ? `${counts.add} would be added` : `${counts.add} added`);
+  if (counts.remove) parts.push(simulated ? `${counts.remove} would be removed` : `${counts.remove} removed`);
+  if (counts.move) parts.push(simulated ? `${counts.move} would be reordered` : `${counts.move} reordered`);
   if (!parts.length) return counts.keep ? "already up to date" : "no changes";
   return parts.join(", ");
 }
@@ -62,9 +64,9 @@ export function RunLog({ runs }: { runs: Run[] }) {
                     </div>
                     <p className="mt-0.5 text-sm text-muted-foreground">
                       {run.error ??
-                        (run.dryRun
-                          ? `${run.videos.length} videos · checked channels, nothing written to YouTube`
-                          : `${run.videos.length} videos · ${summarize(run.ops)}`)}
+                        `${run.videos.length} videos · ${summarize(run.ops, run.dryRun)}${
+                          run.dryRun ? " · simulated" : ""
+                        }`}
                     </p>
                     {run.ops
                       .map((op) => formatOpDetail(op))
