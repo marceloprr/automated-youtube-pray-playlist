@@ -12,8 +12,7 @@ import { RunLog } from "@/components/run-log";
 import { fetchPlan, fetchState, patchRoutine, runRoutine } from "@/lib/client";
 import type { AppState } from "@/lib/client";
 import { loadSessionRuns, mergeRuns, rememberSessionRun } from "@/lib/session-runs";
-import { previewRunFromPlan } from "@/lib/preview-run";
-import type { RoutineConfig, RoutinePlan, Run } from "@/lib/types";
+import type { PlaylistOp, RoutineConfig, RoutinePlan, Run } from "@/lib/types";
 import { runsOnDay } from "@/lib/time";
 
 type PreviewLog = {
@@ -23,27 +22,37 @@ type PreviewLog = {
   warnings: string[];
 };
 
-function describePreview(plan: RoutinePlan): { level: "success" | "warning"; message: string; description?: string } {
-  const emptySlots = plan.slots.filter((slot) => !slot.videos.length).map((slot) => slot.label);
-  const videoLabel = `${plan.videos.length} video${plan.videos.length === 1 ? "" : "s"}`;
-  if (plan.warnings.length) {
-    return {
-      level: "warning",
-      message: `Preview ready · ${videoLabel}`,
-      description: plan.warnings[0],
-    };
+function summarize(ops: PlaylistOp[]): string {
+  const counts = ops.reduce<Record<string, number>>((acc, op) => {
+    acc[op.action] = (acc[op.action] ?? 0) + 1;
+    return acc;
+  }, {});
+  const parts: string[] = [];
+  if (counts["create-playlist"]) parts.push("would create playlist");
+  if (counts.add) parts.push(`${counts.add} would be added`);
+  if (counts.remove) parts.push(`${counts.remove} would be removed`);
+  if (counts.move) parts.push(`${counts.move} would be reordered`);
+  if (!parts.length) return counts.keep ? "already up to date" : "no changes";
+  return parts.join(", ");
+}
+
+function describePreviewRun(run: Run): { level: "success" | "warning"; message: string; description?: string } {
+  if (run.status === "failed") {
+    return { level: "warning", message: "Preview failed", description: run.error };
   }
-  if (emptySlots.length) {
+  const videoLabel = `${run.videos.length} video${run.videos.length === 1 ? "" : "s"}`;
+  const changeSummary = summarize(run.ops);
+  if (run.warnings.length) {
     return {
       level: "warning",
-      message: `Preview ready · ${videoLabel}`,
-      description: `Still waiting on: ${emptySlots.join(", ")}`,
+      message: `Preview · ${videoLabel}`,
+      description: run.warnings[0],
     };
   }
   return {
     level: "success",
-    message: `Preview ready · ${videoLabel}`,
-    description: plan.playlistTitle,
+    message: `Preview · ${videoLabel}`,
+    description: changeSummary,
   };
 }
 
@@ -95,24 +104,15 @@ export function Dashboard() {
     }
   }, []);
 
-  const loadPlan = useCallback(async (routine: RoutineConfig, options: { announce?: boolean } = {}) => {
+  const loadPlan = useCallback(async (routine: RoutineConfig) => {
     if (!routine.enabled || !runsOnDay(routine, routine.timezone)) {
       setPlans((p) => {
         const next = { ...p };
         delete next[routine.id];
         return next;
       });
-      if (options.announce) {
-        toast.info(`${routine.name} is not scheduled today`);
-      }
       return;
     }
-
-    const toastId = options.announce
-      ? toast.loading(`Checking channels for ${routine.name}…`, {
-          description: "Looking for today's uploads — nothing is written to YouTube.",
-        })
-      : undefined;
 
     setPlanLoading((p) => ({ ...p, [routine.id]: true }));
     try {
@@ -130,23 +130,54 @@ export function Dashboard() {
           warnings: plan.warnings,
         },
       }));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not load today's playlist");
+    } finally {
+      if (mounted.current) setPlanLoading((p) => ({ ...p, [routine.id]: false }));
+    }
+  }, []);
 
-      if (options.announce) {
-        setSessionRuns(rememberSessionRun(previewRunFromPlan(plan)));
-      }
+  const previewRoutine = useCallback(async (routine: RoutineConfig) => {
+    if (!routine.enabled || !runsOnDay(routine, routine.timezone)) {
+      toast.info(`${routine.name} is not scheduled today`);
+      return;
+    }
 
-      if (toastId) {
-        const summary = describePreview(plan);
-        if (summary.level === "warning") {
-          toast.warning(summary.message, { id: toastId, description: summary.description });
-        } else {
-          toast.success(summary.message, { id: toastId, description: summary.description });
-        }
+    const toastId = toast.loading(`Simulating ${routine.name}…`, {
+      description: "Reading your playlist and comparing to today's plan — nothing is written.",
+    });
+
+    setPlanLoading((p) => ({ ...p, [routine.id]: true }));
+    try {
+      const { run } = await runRoutine(routine.id, { dryRun: true });
+      if (!mounted.current) return;
+
+      setSessionRuns(rememberSessionRun(run));
+
+      const plan = await fetchPlan(routine.id);
+      if (!mounted.current) return;
+
+      setPlans((p) => ({ ...p, [routine.id]: plan }));
+      const emptySlots = plan.slots.filter((slot) => !slot.videos.length).map((slot) => slot.label);
+      setPreviewLogs((logs) => ({
+        ...logs,
+        [routine.id]: {
+          at: run.finishedAt,
+          videoCount: run.videos.length,
+          emptySlots,
+          warnings: run.warnings,
+        },
+      }));
+
+      const summary = describePreviewRun(run);
+      if (summary.level === "warning") {
+        toast.warning(summary.message, { id: toastId, description: summary.description });
+      } else {
+        toast.success(summary.message, { id: toastId, description: summary.description });
       }
     } catch (e) {
-      const message = e instanceof Error ? e.message : "Could not build the preview";
-      if (toastId) toast.error(message, { id: toastId });
-      else toast.error(message);
+      const message = e instanceof Error ? e.message : "Could not simulate the preview";
+      toast.error(message, { id: toastId });
     } finally {
       if (mounted.current) setPlanLoading((p) => ({ ...p, [routine.id]: false }));
     }
@@ -270,7 +301,7 @@ export function Dashboard() {
               onRun={(notify) => void build(routine.id, notify)}
               onRefresh={() => {
                 const current = state.routines.find((r) => r.id === routine.id);
-                if (current) void loadPlan(current, { announce: true });
+                if (current) void previewRoutine(current);
               }}
               onEdit={() => setEditing(routine.id)}
             />

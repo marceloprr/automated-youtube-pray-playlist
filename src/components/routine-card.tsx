@@ -288,7 +288,7 @@ export function RoutineCard({
             className="shrink-0"
             onClick={onRefresh}
             disabled={planLoading || offToday}
-            title="Check channels and build today's playlist preview"
+            title="Read your playlist and simulate changes without writing to YouTube"
           >
             <RefreshCw className={cn("size-4", planLoading && "animate-spin")} />
             <span className="hidden sm:inline">Preview</span>

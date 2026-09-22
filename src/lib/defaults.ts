@@ -98,6 +98,18 @@ export const MORNING: RoutineConfig = {
       required: false,
       activeUntil: "2026-09-14",
     },
+    {
+      id: "morning-novena-miguel",
+      kind: "latest",
+      label: "Novena de São Miguel",
+      weekendsOnly: true,
+      channel: PADRE_ALEX,
+      maxVideos: 1,
+      maxAgeHours: 24,
+      titleFilter: "novena de são miguel",
+      required: false,
+      activeUntil: "2026-09-29",
+    },
   ],
 };
 
@@ -154,6 +166,18 @@ export const AFTERNOON: RoutineConfig = {
       titleFilter: "nossa senhora das dores",
       required: false,
       activeUntil: "2026-09-14",
+    },
+    {
+      id: "afternoon-novena-miguel",
+      kind: "latest",
+      label: "Novena de São Miguel",
+      weekdaysOnly: true,
+      channel: PADRE_ALEX,
+      maxVideos: 1,
+      maxAgeHours: 24,
+      titleFilter: "novena de são miguel",
+      required: false,
+      activeUntil: "2026-09-29",
     },
   ],
 };
