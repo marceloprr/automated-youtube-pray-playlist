@@ -92,6 +92,23 @@
           "titleFilter": "nossa senhora das dores",
           "required": false,
           "activeUntil": "2026-09-14"
+        },
+        {
+          "id": "morning-novena-miguel",
+          "kind": "latest",
+          "label": "Novena de São Miguel",
+          "weekendsOnly": true,
+          "channel": {
+            "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
+            "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",
+            "title": "Padre Alex Nogueira",
+            "handle": "@padrealexnogueira"
+          },
+          "maxVideos": 1,
+          "maxAgeHours": 24,
+          "titleFilter": "novena de são miguel",
+          "required": false,
+          "activeUntil": "2026-09-29"
         }
       ]
     },
@@ -160,6 +177,23 @@
           "titleFilter": "nossa senhora das dores",
           "required": false,
           "activeUntil": "2026-09-14"
+        },
+        {
+          "id": "afternoon-novena-miguel",
+          "kind": "latest",
+          "label": "Novena de São Miguel",
+          "weekdaysOnly": true,
+          "channel": {
+            "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
+            "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",
+            "title": "Padre Alex Nogueira",
+            "handle": "@padrealexnogueira"
+          },
+          "maxVideos": 1,
+          "maxAgeHours": 24,
+          "titleFilter": "novena de são miguel",
+          "required": false,
+          "activeUntil": "2026-09-29"
         }
       ]
     }
