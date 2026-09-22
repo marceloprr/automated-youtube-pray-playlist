@@ -46,3 +46,6 @@ next-env.d.ts
 
 # QA artifacts
 qa-*.webp
+
+.vercel
+.env*
