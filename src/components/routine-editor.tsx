@@ -236,6 +236,11 @@ export function RoutineEditor({ routine, timezones, open, onOpenChange, onSave }
                             {itemScheduleMode(item) === "weekdays" ? "Mon–Fri" : "Sat–Sun"}
                           </Badge>
                         )}
+                        {item.activeFrom && (
+                          <Badge variant="outline" className="font-normal">
+                            from {item.activeFrom}
+                          </Badge>
+                        )}
                         {item.activeUntil && (
                           <Badge variant="outline" className="font-normal">
                             until {item.activeUntil}
@@ -322,6 +327,19 @@ export function RoutineEditor({ routine, timezones, open, onOpenChange, onSave }
                         </Select>
                       </div>
                       <div className="space-y-1.5">
+                        <Label className="text-xs">Active from (optional)</Label>
+                        <Input
+                          type="date"
+                          value={item.activeFrom ?? ""}
+                          onChange={(e) =>
+                            updateItem(item.id, {
+                              activeFrom: e.target.value || undefined,
+                            })
+                          }
+                          className="h-9"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
                         <Label className="text-xs">Active until (optional)</Label>
                         <Input
                           type="date"
@@ -397,18 +415,33 @@ export function RoutineEditor({ routine, timezones, open, onOpenChange, onSave }
                           </SelectContent>
                         </Select>
                       </div>
-                      <div className="space-y-1.5 sm:col-span-3">
-                        <Label className="text-xs">Active until (optional)</Label>
-                        <Input
-                          type="date"
-                          value={item.activeUntil ?? ""}
-                          onChange={(e) =>
-                            updateItem(item.id, {
-                              activeUntil: e.target.value || undefined,
-                            })
-                          }
-                          className="h-9"
-                        />
+                      <div className="space-y-1.5 sm:col-span-3 grid gap-3 sm:grid-cols-2">
+                        <div className="space-y-1.5">
+                          <Label className="text-xs">Active from (optional)</Label>
+                          <Input
+                            type="date"
+                            value={item.activeFrom ?? ""}
+                            onChange={(e) =>
+                              updateItem(item.id, {
+                                activeFrom: e.target.value || undefined,
+                              })
+                            }
+                            className="h-9"
+                          />
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label className="text-xs">Active until (optional)</Label>
+                          <Input
+                            type="date"
+                            value={item.activeUntil ?? ""}
+                            onChange={(e) =>
+                              updateItem(item.id, {
+                                activeUntil: e.target.value || undefined,
+                              })
+                            }
+                            className="h-9"
+                          />
+                        </div>
                       </div>
                     </div>
                   )}

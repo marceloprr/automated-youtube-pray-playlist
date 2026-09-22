@@ -30,6 +30,11 @@ type ItemSchedule = {
   /** When true, this slot runs only on Saturday and Sunday. */
   weekendsOnly?: boolean;
   /**
+   * Inclusive start date (YYYY-MM-DD) in the routine timezone. Before this day the
+   * slot is skipped — useful for one-day or seasonal pins.
+   */
+  activeFrom?: string;
+  /**
    * Inclusive end date (YYYY-MM-DD) in the routine timezone. After this day the
    * slot is skipped — useful for seasonal novenas.
    */
