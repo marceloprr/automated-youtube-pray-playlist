@@ -96,7 +96,7 @@
         {
           "id": "morning-novena-miguel",
           "kind": "latest",
-          "label": "Novena de São Miguel",
+          "label": "Novena aos Arcanjos Miguel, Gabriel e Rafael",
           "weekendsOnly": true,
           "channel": {
             "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
@@ -106,9 +106,24 @@
           },
           "maxVideos": 1,
           "maxAgeHours": 24,
-          "titleFilter": "novena de são miguel",
+          "titleFilter": "novena aos arcanjos",
           "required": false,
           "activeUntil": "2026-09-29"
+        },
+        {
+          "id": "morning-novena-pio-8",
+          "kind": "fixed",
+          "label": "8º dia - Novena a São Pio de Pietrelcina",
+          "videoId": "_7ZfPz1f7iA",
+          "cached": {
+            "videoId": "_7ZfPz1f7iA",
+            "title": "8º dia - Novena a São Pio de Pietrelcina",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/_7ZfPz1f7iA/hqdefault.jpg"
+          },
+          "activeFrom": "2026-09-22",
+          "activeUntil": "2026-09-22"
         }
       ]
     },
@@ -181,7 +196,7 @@
         {
           "id": "afternoon-novena-miguel",
           "kind": "latest",
-          "label": "Novena de São Miguel",
+          "label": "Novena aos Arcanjos Miguel, Gabriel e Rafael",
           "weekdaysOnly": true,
           "channel": {
             "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
@@ -191,9 +206,24 @@
           },
           "maxVideos": 1,
           "maxAgeHours": 24,
-          "titleFilter": "novena de são miguel",
+          "titleFilter": "novena aos arcanjos",
           "required": false,
           "activeUntil": "2026-09-29"
+        },
+        {
+          "id": "afternoon-novena-pio-9",
+          "kind": "fixed",
+          "label": "9º dia - Novena a São Pio de Pietrelcina",
+          "videoId": "4m7CZXnRos0",
+          "cached": {
+            "videoId": "4m7CZXnRos0",
+            "title": "9º dia - Novena a São Pio de Pietrelcina",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/4m7CZXnRos0/hqdefault.jpg"
+          },
+          "activeFrom": "2026-09-22",
+          "activeUntil": "2026-09-22"
         }
       ]
     }
