@@ -77,23 +77,6 @@
           "required": true
         },
         {
-          "id": "morning-novena-dores",
-          "kind": "latest",
-          "label": "Novena Nossa Senhora das Dores",
-          "weekendsOnly": true,
-          "channel": {
-            "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
-            "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",
-            "title": "Padre Alex Nogueira",
-            "handle": "@padrealexnogueira"
-          },
-          "maxVideos": 1,
-          "maxAgeHours": 24,
-          "titleFilter": "nossa senhora das dores",
-          "required": false,
-          "activeUntil": "2026-09-14"
-        },
-        {
           "id": "morning-novena-miguel",
           "kind": "latest",
           "label": "Novena aos Arcanjos Miguel, Gabriel e Rafael",
@@ -111,19 +94,148 @@
           "activeUntil": "2026-09-29"
         },
         {
-          "id": "morning-novena-pio-8",
+          "id": "morning-novena-anjo-1",
           "kind": "fixed",
-          "label": "8º dia - Novena a São Pio de Pietrelcina",
-          "videoId": "_7ZfPz1f7iA",
+          "label": "1º dia - Novena ao Anjo da Guarda",
+          "weekendsOnly": true,
+          "videoId": "kt7hi-sHrgQ",
           "cached": {
-            "videoId": "_7ZfPz1f7iA",
-            "title": "8º dia - Novena a São Pio de Pietrelcina",
+            "videoId": "kt7hi-sHrgQ",
+            "title": "1º dia - Novena ao Anjo da Guarda",
             "channelTitle": "Padre Alex Nogueira",
             "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/_7ZfPz1f7iA/hqdefault.jpg"
+            "thumbnailUrl": "https://i.ytimg.com/vi/kt7hi-sHrgQ/mqdefault.jpg"
           },
-          "activeFrom": "2026-09-22",
-          "activeUntil": "2026-09-22"
+          "activeFrom": "2026-09-23",
+          "activeUntil": "2026-09-23"
+        },
+        {
+          "id": "morning-novena-anjo-2",
+          "kind": "fixed",
+          "label": "2º dia - Novena ao Anjo da Guarda",
+          "weekendsOnly": true,
+          "videoId": "0TXUF3QP_Qs",
+          "cached": {
+            "videoId": "0TXUF3QP_Qs",
+            "title": "2º dia - Novena ao Anjo da Guarda",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/0TXUF3QP_Qs/mqdefault.jpg"
+          },
+          "activeFrom": "2026-09-24",
+          "activeUntil": "2026-09-24"
+        },
+        {
+          "id": "morning-novena-anjo-3",
+          "kind": "fixed",
+          "label": "3º dia - Novena ao Anjo da Guarda",
+          "weekendsOnly": true,
+          "videoId": "jfgLKH1IpgI",
+          "cached": {
+            "videoId": "jfgLKH1IpgI",
+            "title": "3º dia - Novena ao Anjo da Guarda",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/jfgLKH1IpgI/mqdefault.jpg"
+          },
+          "activeFrom": "2026-09-25",
+          "activeUntil": "2026-09-25"
+        },
+        {
+          "id": "morning-novena-anjo-4",
+          "kind": "fixed",
+          "label": "4º dia - Novena ao Anjo da Guarda",
+          "weekendsOnly": true,
+          "videoId": "JG8-dl08Gjo",
+          "cached": {
+            "videoId": "JG8-dl08Gjo",
+            "title": "4º dia - Novena ao Anjo da Guarda",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/JG8-dl08Gjo/mqdefault.jpg"
+          },
+          "activeFrom": "2026-09-26",
+          "activeUntil": "2026-09-26"
+        },
+        {
+          "id": "morning-novena-anjo-5",
+          "kind": "fixed",
+          "label": "5º dia - Novena ao Anjo da Guarda",
+          "weekendsOnly": true,
+          "videoId": "rLn3qqvqqOc",
+          "cached": {
+            "videoId": "rLn3qqvqqOc",
+            "title": "5º dia - Novena ao Anjo da Guarda",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/rLn3qqvqqOc/mqdefault.jpg"
+          },
+          "activeFrom": "2026-09-27",
+          "activeUntil": "2026-09-27"
+        },
+        {
+          "id": "morning-novena-anjo-6",
+          "kind": "fixed",
+          "label": "6º dia - Novena ao Anjo da Guarda",
+          "weekendsOnly": true,
+          "videoId": "kstKcWXICdo",
+          "cached": {
+            "videoId": "kstKcWXICdo",
+            "title": "6º dia - Novena ao Anjo da Guarda",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/kstKcWXICdo/mqdefault.jpg"
+          },
+          "activeFrom": "2026-09-28",
+          "activeUntil": "2026-09-28"
+        },
+        {
+          "id": "morning-novena-anjo-7",
+          "kind": "fixed",
+          "label": "7º dia - Novena ao Anjo da Guarda",
+          "weekendsOnly": true,
+          "videoId": "6Y02Nguv_uY",
+          "cached": {
+            "videoId": "6Y02Nguv_uY",
+            "title": "7º dia - Novena ao Anjo da Guarda",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/6Y02Nguv_uY/mqdefault.jpg"
+          },
+          "activeFrom": "2026-09-29",
+          "activeUntil": "2026-09-29"
+        },
+        {
+          "id": "morning-novena-anjo-8",
+          "kind": "fixed",
+          "label": "8º dia - Novena ao Anjo da Guarda",
+          "weekendsOnly": true,
+          "videoId": "EYzfAqQ8spU",
+          "cached": {
+            "videoId": "EYzfAqQ8spU",
+            "title": "8º dia - Novena ao Anjo da Guarda",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/EYzfAqQ8spU/mqdefault.jpg"
+          },
+          "activeFrom": "2026-09-30",
+          "activeUntil": "2026-09-30"
+        },
+        {
+          "id": "morning-novena-anjo-9",
+          "kind": "fixed",
+          "label": "9º dia - Novena ao Anjo da Guarda",
+          "weekendsOnly": true,
+          "videoId": "2ErUSttjiho",
+          "cached": {
+            "videoId": "2ErUSttjiho",
+            "title": "9º dia - Novena ao Anjo da Guarda",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/2ErUSttjiho/mqdefault.jpg"
+          },
+          "activeFrom": "2026-10-01",
+          "activeUntil": "2026-10-01"
         }
       ]
     },
@@ -177,23 +289,6 @@
           "required": true
         },
         {
-          "id": "afternoon-novena-dores",
-          "kind": "latest",
-          "label": "Novena Nossa Senhora das Dores",
-          "weekdaysOnly": true,
-          "channel": {
-            "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
-            "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",
-            "title": "Padre Alex Nogueira",
-            "handle": "@padrealexnogueira"
-          },
-          "maxVideos": 1,
-          "maxAgeHours": 24,
-          "titleFilter": "nossa senhora das dores",
-          "required": false,
-          "activeUntil": "2026-09-14"
-        },
-        {
           "id": "afternoon-novena-miguel",
           "kind": "latest",
           "label": "Novena aos Arcanjos Miguel, Gabriel e Rafael",
@@ -211,19 +306,148 @@
           "activeUntil": "2026-09-29"
         },
         {
-          "id": "afternoon-novena-pio-9",
+          "id": "afternoon-novena-anjo-1",
           "kind": "fixed",
-          "label": "9º dia - Novena a São Pio de Pietrelcina",
-          "videoId": "4m7CZXnRos0",
+          "label": "1º dia - Novena ao Anjo da Guarda",
+          "weekdaysOnly": true,
+          "videoId": "kt7hi-sHrgQ",
           "cached": {
-            "videoId": "4m7CZXnRos0",
-            "title": "9º dia - Novena a São Pio de Pietrelcina",
+            "videoId": "kt7hi-sHrgQ",
+            "title": "1º dia - Novena ao Anjo da Guarda",
             "channelTitle": "Padre Alex Nogueira",
             "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/4m7CZXnRos0/hqdefault.jpg"
+            "thumbnailUrl": "https://i.ytimg.com/vi/kt7hi-sHrgQ/mqdefault.jpg"
           },
-          "activeFrom": "2026-09-22",
-          "activeUntil": "2026-09-22"
+          "activeFrom": "2026-09-23",
+          "activeUntil": "2026-09-23"
+        },
+        {
+          "id": "afternoon-novena-anjo-2",
+          "kind": "fixed",
+          "label": "2º dia - Novena ao Anjo da Guarda",
+          "weekdaysOnly": true,
+          "videoId": "0TXUF3QP_Qs",
+          "cached": {
+            "videoId": "0TXUF3QP_Qs",
+            "title": "2º dia - Novena ao Anjo da Guarda",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/0TXUF3QP_Qs/mqdefault.jpg"
+          },
+          "activeFrom": "2026-09-24",
+          "activeUntil": "2026-09-24"
+        },
+        {
+          "id": "afternoon-novena-anjo-3",
+          "kind": "fixed",
+          "label": "3º dia - Novena ao Anjo da Guarda",
+          "weekdaysOnly": true,
+          "videoId": "jfgLKH1IpgI",
+          "cached": {
+            "videoId": "jfgLKH1IpgI",
+            "title": "3º dia - Novena ao Anjo da Guarda",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/jfgLKH1IpgI/mqdefault.jpg"
+          },
+          "activeFrom": "2026-09-25",
+          "activeUntil": "2026-09-25"
+        },
+        {
+          "id": "afternoon-novena-anjo-4",
+          "kind": "fixed",
+          "label": "4º dia - Novena ao Anjo da Guarda",
+          "weekdaysOnly": true,
+          "videoId": "JG8-dl08Gjo",
+          "cached": {
+            "videoId": "JG8-dl08Gjo",
+            "title": "4º dia - Novena ao Anjo da Guarda",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/JG8-dl08Gjo/mqdefault.jpg"
+          },
+          "activeFrom": "2026-09-26",
+          "activeUntil": "2026-09-26"
+        },
+        {
+          "id": "afternoon-novena-anjo-5",
+          "kind": "fixed",
+          "label": "5º dia - Novena ao Anjo da Guarda",
+          "weekdaysOnly": true,
+          "videoId": "rLn3qqvqqOc",
+          "cached": {
+            "videoId": "rLn3qqvqqOc",
+            "title": "5º dia - Novena ao Anjo da Guarda",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/rLn3qqvqqOc/mqdefault.jpg"
+          },
+          "activeFrom": "2026-09-27",
+          "activeUntil": "2026-09-27"
+        },
+        {
+          "id": "afternoon-novena-anjo-6",
+          "kind": "fixed",
+          "label": "6º dia - Novena ao Anjo da Guarda",
+          "weekdaysOnly": true,
+          "videoId": "kstKcWXICdo",
+          "cached": {
+            "videoId": "kstKcWXICdo",
+            "title": "6º dia - Novena ao Anjo da Guarda",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/kstKcWXICdo/mqdefault.jpg"
+          },
+          "activeFrom": "2026-09-28",
+          "activeUntil": "2026-09-28"
+        },
+        {
+          "id": "afternoon-novena-anjo-7",
+          "kind": "fixed",
+          "label": "7º dia - Novena ao Anjo da Guarda",
+          "weekdaysOnly": true,
+          "videoId": "6Y02Nguv_uY",
+          "cached": {
+            "videoId": "6Y02Nguv_uY",
+            "title": "7º dia - Novena ao Anjo da Guarda",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/6Y02Nguv_uY/mqdefault.jpg"
+          },
+          "activeFrom": "2026-09-29",
+          "activeUntil": "2026-09-29"
+        },
+        {
+          "id": "afternoon-novena-anjo-8",
+          "kind": "fixed",
+          "label": "8º dia - Novena ao Anjo da Guarda",
+          "weekdaysOnly": true,
+          "videoId": "EYzfAqQ8spU",
+          "cached": {
+            "videoId": "EYzfAqQ8spU",
+            "title": "8º dia - Novena ao Anjo da Guarda",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/EYzfAqQ8spU/mqdefault.jpg"
+          },
+          "activeFrom": "2026-09-30",
+          "activeUntil": "2026-09-30"
+        },
+        {
+          "id": "afternoon-novena-anjo-9",
+          "kind": "fixed",
+          "label": "9º dia - Novena ao Anjo da Guarda",
+          "weekdaysOnly": true,
+          "videoId": "2ErUSttjiho",
+          "cached": {
+            "videoId": "2ErUSttjiho",
+            "title": "9º dia - Novena ao Anjo da Guarda",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/2ErUSttjiho/mqdefault.jpg"
+          },
+          "activeFrom": "2026-10-01",
+          "activeUntil": "2026-10-01"
         }
       ]
     }

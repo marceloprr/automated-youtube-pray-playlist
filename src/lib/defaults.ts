@@ -1,4 +1,4 @@
-import type { AppConfig, ChannelRef, RoutineConfig } from "@/lib/types";
+import type { AppConfig, ChannelRef, FixedItem, RoutineConfig } from "@/lib/types";
 
 export const DEFAULT_TIMEZONE = process.env.PRAYER_TIMEZONE || "America/New_York";
 export const DEFAULT_LOCALE = process.env.PRAYER_LOCALE || "pt-BR";
@@ -20,6 +20,41 @@ export const PADRE_ALEX: ChannelRef = {
   handle: "@padrealexnogueira",
   uploadsPlaylistId: "UUVCYH3CK9T4SW3yuO4jNOyw",
 };
+
+/** Pre-recorded Novena ao Anjo da Guarda (day 2 = 2026-09-24). */
+const ANJO_DA_GUARDA_DAYS: { day: number; date: string; videoId: string }[] = [
+  { day: 1, date: "2026-09-23", videoId: "kt7hi-sHrgQ" },
+  { day: 2, date: "2026-09-24", videoId: "0TXUF3QP_Qs" },
+  { day: 3, date: "2026-09-25", videoId: "jfgLKH1IpgI" },
+  { day: 4, date: "2026-09-26", videoId: "JG8-dl08Gjo" },
+  { day: 5, date: "2026-09-27", videoId: "rLn3qqvqqOc" },
+  { day: 6, date: "2026-09-28", videoId: "kstKcWXICdo" },
+  { day: 7, date: "2026-09-29", videoId: "6Y02Nguv_uY" },
+  { day: 8, date: "2026-09-30", videoId: "EYzfAqQ8spU" },
+  { day: 9, date: "2026-10-01", videoId: "2ErUSttjiho" },
+];
+
+function anjoDaGuardaSlots(
+  prefix: "morning" | "afternoon",
+  schedule: { weekdaysOnly?: true; weekendsOnly?: true },
+): FixedItem[] {
+  return ANJO_DA_GUARDA_DAYS.map(({ day, date, videoId }) => ({
+    id: `${prefix}-novena-anjo-${day}`,
+    kind: "fixed" as const,
+    label: `${day}º dia - Novena ao Anjo da Guarda`,
+    ...schedule,
+    videoId,
+    cached: {
+      videoId,
+      title: `${day}º dia - Novena ao Anjo da Guarda`,
+      channelTitle: "Padre Alex Nogueira",
+      publishedAt: "",
+      thumbnailUrl: `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`,
+    },
+    activeFrom: date,
+    activeUntil: date,
+  }));
+}
 
 export const MORNING: RoutineConfig = {
   id: "morning",
@@ -87,18 +122,6 @@ export const MORNING: RoutineConfig = {
       required: true,
     },
     {
-      id: "morning-novena-dores",
-      kind: "latest",
-      label: "Novena Nossa Senhora das Dores",
-      weekendsOnly: true,
-      channel: PADRE_ALEX,
-      maxVideos: 1,
-      maxAgeHours: 24,
-      titleFilter: "nossa senhora das dores",
-      required: false,
-      activeUntil: "2026-09-14",
-    },
-    {
       id: "morning-novena-miguel",
       kind: "latest",
       label: "Novena aos Arcanjos Miguel, Gabriel e Rafael",
@@ -110,21 +133,7 @@ export const MORNING: RoutineConfig = {
       required: false,
       activeUntil: "2026-09-29",
     },
-    {
-      id: "morning-novena-pio-8",
-      kind: "fixed",
-      label: "8º dia - Novena a São Pio de Pietrelcina",
-      videoId: "_7ZfPz1f7iA",
-      cached: {
-        videoId: "_7ZfPz1f7iA",
-        title: "8º dia - Novena a São Pio de Pietrelcina",
-        channelTitle: "Padre Alex Nogueira",
-        publishedAt: "",
-        thumbnailUrl: "https://i.ytimg.com/vi/_7ZfPz1f7iA/hqdefault.jpg",
-      },
-      activeFrom: "2026-09-22",
-      activeUntil: "2026-09-22",
-    },
+    ...anjoDaGuardaSlots("morning", { weekendsOnly: true }),
   ],
 };
 
@@ -171,18 +180,6 @@ export const AFTERNOON: RoutineConfig = {
       required: true,
     },
     {
-      id: "afternoon-novena-dores",
-      kind: "latest",
-      label: "Novena Nossa Senhora das Dores",
-      weekdaysOnly: true,
-      channel: PADRE_ALEX,
-      maxVideos: 1,
-      maxAgeHours: 24,
-      titleFilter: "nossa senhora das dores",
-      required: false,
-      activeUntil: "2026-09-14",
-    },
-    {
       id: "afternoon-novena-miguel",
       kind: "latest",
       label: "Novena aos Arcanjos Miguel, Gabriel e Rafael",
@@ -194,21 +191,7 @@ export const AFTERNOON: RoutineConfig = {
       required: false,
       activeUntil: "2026-09-29",
     },
-    {
-      id: "afternoon-novena-pio-9",
-      kind: "fixed",
-      label: "9º dia - Novena a São Pio de Pietrelcina",
-      videoId: "4m7CZXnRos0",
-      cached: {
-        videoId: "4m7CZXnRos0",
-        title: "9º dia - Novena a São Pio de Pietrelcina",
-        channelTitle: "Padre Alex Nogueira",
-        publishedAt: "",
-        thumbnailUrl: "https://i.ytimg.com/vi/4m7CZXnRos0/hqdefault.jpg",
-      },
-      activeFrom: "2026-09-22",
-      activeUntil: "2026-09-22",
-    },
+    ...anjoDaGuardaSlots("afternoon", { weekdaysOnly: true }),
   ],
 };
 
