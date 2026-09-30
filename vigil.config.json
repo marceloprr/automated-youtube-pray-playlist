@@ -61,23 +61,6 @@
           }
         },
         {
-          "id": "morning-novena-miguel",
-          "kind": "latest",
-          "label": "Novena aos Arcanjos Miguel, Gabriel e Rafael",
-          "weekendsOnly": true,
-          "channel": {
-            "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
-            "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",
-            "title": "Padre Alex Nogueira",
-            "handle": "@padrealexnogueira"
-          },
-          "maxVideos": 1,
-          "maxAgeHours": 24,
-          "titleFilter": "novena aos arcanjos",
-          "required": false,
-          "activeUntil": "2026-09-29"
-        },
-        {
           "id": "morning-novena-anjo-1",
           "kind": "fixed",
           "label": "1º dia - Novena ao Anjo da Guarda",
@@ -255,23 +238,6 @@
           "maxAgeHours": 8,
           "titleFilter": "boa noite",
           "required": true
-        },
-        {
-          "id": "afternoon-novena-miguel",
-          "kind": "latest",
-          "label": "Novena aos Arcanjos Miguel, Gabriel e Rafael",
-          "weekdaysOnly": true,
-          "channel": {
-            "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
-            "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",
-            "title": "Padre Alex Nogueira",
-            "handle": "@padrealexnogueira"
-          },
-          "maxVideos": 1,
-          "maxAgeHours": 24,
-          "titleFilter": "novena aos arcanjos",
-          "required": false,
-          "activeUntil": "2026-09-29"
         },
         {
           "id": "afternoon-novena-anjo-1",
