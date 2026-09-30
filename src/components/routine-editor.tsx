@@ -373,7 +373,7 @@ export function RoutineEditor({ routine, timezones, open, onOpenChange, onSave }
                         <Input
                           type="number"
                           min={1}
-                          max={168}
+                          max={8760}
                           value={item.maxAgeHours}
                           onChange={(e) => updateItem(item.id, { maxAgeHours: Number(e.target.value) })}
                           className="h-9"
@@ -387,6 +387,25 @@ export function RoutineEditor({ routine, timezones, open, onOpenChange, onSave }
                           onChange={(e) => updateItem(item.id, { titleFilter: e.target.value })}
                           className="h-9"
                         />
+                      </div>
+                      <div className="space-y-1.5 sm:col-span-3">
+                        <Label className="text-xs">If several match, use</Label>
+                        <Select
+                          value={item.matchPreference ?? "newest"}
+                          onValueChange={(value) =>
+                            updateItem(item.id, {
+                              matchPreference: value === "oldest" ? "oldest" : "newest",
+                            })
+                          }
+                        >
+                          <SelectTrigger className="h-9 w-full">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="newest">Most recent</SelectItem>
+                            <SelectItem value="oldest">Oldest</SelectItem>
+                          </SelectContent>
+                        </Select>
                       </div>
                       <label className="flex items-center gap-2 sm:col-span-3">
                         <Switch

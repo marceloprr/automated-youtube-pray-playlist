@@ -5,8 +5,8 @@ An agent that keeps two YouTube prayer playlists up to date for you, every day.
 - **Oração da Manhã** — today's episode of *Programa Manhã de luz com Pe. Alex Nogueira* from
   [Educadora FM 90.9 de Jacarezinho-PR](https://www.youtube.com/@RadioEducadoradeJacarezinho),
   followed by *Oração da Couraça de São Patrício* and *Consagração a São José*.
-- **Oração da Tarde** — *"Boa noite, meu Jesus"* and *Quaresma de São Miguel* from
-  [Padre Alex Nogueira](https://www.youtube.com/@padrealexnogueira), picked up as soon as they are
+- **Oração da Tarde** — *"Boa noite, meu Jesus"* from
+  [Padre Alex Nogueira](https://www.youtube.com/@padrealexnogueira), picked up as soon as it is
   published.
 
 Each routine has its own build time and time zone. At that moment the agent fetches the latest
@@ -72,15 +72,13 @@ runs:
 
 | Slot type | What it does |
 | --- | --- |
-| Daily | The newest uploads from one channel, filtered by age and optionally by title |
+| Daily | Uploads from one channel, filtered by age and optionally by title |
 | Fixed | One specific video, always in the same place |
 
 The morning routine ships as *Manhã de Luz → Couraça de São Patrício → Consagração a São José*, so
-only the first slot changes from day to day. The afternoon one has two daily slots against the same
-channel, each with its own title filter, because the two programmes go up at very different times:
-*"Boa noite, meu Jesus"* around 15:45 and *Quaresma de São Miguel* just after midnight. Both
-routines are editable in the UI — add channels by handle, link or name, pin videos by link, and
-reorder the slots.
+only the first slot changes from day to day. The afternoon one watches Padre Alex for
+*"Boa noite, meu Jesus"* (around 15:45). Both routines are editable in the UI — add channels by
+handle, link or name, pin videos by link, and reorder the slots.
 
 Per-slot settings worth knowing:
 
@@ -89,6 +87,8 @@ Per-slot settings worth knowing:
 - **Title must contain** — plain text, or a `/regex/` if you need it. Accents are ignored, so
   `manhã de luz` and `manha de luz` both match. Useful when a channel posts several kinds of videos
   and you only want one of them.
+- **If several match** — keep the most recent upload (default) or the oldest. Use oldest for
+  seasonal series that exist in more than one year.
 - **Required** — when checked, the agent refuses to publish an incomplete playlist and retries
   instead. Uncheck it for optional extras.
 

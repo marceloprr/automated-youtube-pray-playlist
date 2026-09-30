@@ -111,17 +111,6 @@ export const MORNING: RoutineConfig = {
       },
     },
     {
-      id: "morning-quaresma",
-      kind: "latest",
-      label: "Quaresma de São Miguel",
-      weekendsOnly: true,
-      channel: PADRE_ALEX,
-      maxVideos: 1,
-      maxAgeHours: 22,
-      titleFilter: "quaresma de são miguel",
-      required: true,
-    },
-    {
       id: "morning-novena-miguel",
       kind: "latest",
       label: "Novena aos Arcanjos Miguel, Gabriel e Rafael",
@@ -165,18 +154,6 @@ export const AFTERNOON: RoutineConfig = {
       // yesterday's episode even while the agent is still retrying.
       maxAgeHours: 8,
       titleFilter: "boa noite",
-      required: true,
-    },
-    {
-      id: "afternoon-quaresma",
-      kind: "latest",
-      label: "Quaresma de São Miguel",
-      weekdaysOnly: true,
-      channel: PADRE_ALEX,
-      maxVideos: 1,
-      // Published just after midnight, so it is already ~16h old by 16:00.
-      maxAgeHours: 22,
-      titleFilter: "quaresma de são miguel",
       required: true,
     },
     {
