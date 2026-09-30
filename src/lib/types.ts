@@ -35,8 +35,9 @@ type ItemSchedule = {
    */
   activeFrom?: string;
   /**
-   * Inclusive end date (YYYY-MM-DD) in the routine timezone. After this day the
-   * slot is skipped — useful for seasonal novenas.
+   * Inclusive finished date (YYYY-MM-DD) in the routine timezone. After this day
+   * the slot is skipped — set this on seasonal / recurring Daily slots so they
+   * stop when the novena or series ends.
    */
   activeUntil?: string;
 };

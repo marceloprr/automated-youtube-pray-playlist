@@ -238,12 +238,12 @@ export function RoutineEditor({ routine, timezones, open, onOpenChange, onSave }
                         )}
                         {item.activeFrom && (
                           <Badge variant="outline" className="font-normal">
-                            from {item.activeFrom}
+                            starts {item.activeFrom}
                           </Badge>
                         )}
                         {item.activeUntil && (
                           <Badge variant="outline" className="font-normal">
-                            until {item.activeUntil}
+                            ends {item.activeUntil}
                           </Badge>
                         )}
                         <Input
@@ -327,7 +327,7 @@ export function RoutineEditor({ routine, timezones, open, onOpenChange, onSave }
                         </Select>
                       </div>
                       <div className="space-y-1.5">
-                        <Label className="text-xs">Active from (optional)</Label>
+                        <Label className="text-xs">Starts on (optional)</Label>
                         <Input
                           type="date"
                           value={item.activeFrom ?? ""}
@@ -340,7 +340,7 @@ export function RoutineEditor({ routine, timezones, open, onOpenChange, onSave }
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <Label className="text-xs">Active until (optional)</Label>
+                        <Label className="text-xs">Finished date (optional)</Label>
                         <Input
                           type="date"
                           value={item.activeUntil ?? ""}
@@ -436,7 +436,7 @@ export function RoutineEditor({ routine, timezones, open, onOpenChange, onSave }
                       </div>
                       <div className="space-y-1.5 sm:col-span-3 grid gap-3 sm:grid-cols-2">
                         <div className="space-y-1.5">
-                          <Label className="text-xs">Active from (optional)</Label>
+                          <Label className="text-xs">Starts on (optional)</Label>
                           <Input
                             type="date"
                             value={item.activeFrom ?? ""}
@@ -449,7 +449,7 @@ export function RoutineEditor({ routine, timezones, open, onOpenChange, onSave }
                           />
                         </div>
                         <div className="space-y-1.5">
-                          <Label className="text-xs">Active until (optional)</Label>
+                          <Label className="text-xs">Finished date (optional)</Label>
                           <Input
                             type="date"
                             value={item.activeUntil ?? ""}
@@ -460,6 +460,9 @@ export function RoutineEditor({ routine, timezones, open, onOpenChange, onSave }
                             }
                             className="h-9"
                           />
+                          <p className="text-[11px] text-muted-foreground">
+                            After this day the slot is skipped — use for seasonal novenas.
+                          </p>
                         </div>
                       </div>
                     </div>

@@ -89,6 +89,8 @@ Per-slot settings worth knowing:
   and you only want one of them.
 - **If several match** — keep the most recent upload (default) or the oldest. Use oldest for
   seasonal series that exist in more than one year.
+- **Finished date** — optional end date (`activeUntil`) for Daily or Fixed slots. After that day
+  in the routine timezone the slot is skipped, so seasonal novenas stop without a manual cleanup.
 - **Required** — when checked, the agent refuses to publish an incomplete playlist and retries
   instead. Uncheck it for optional extras.
 
