@@ -61,22 +61,6 @@
           }
         },
         {
-          "id": "morning-quaresma",
-          "kind": "latest",
-          "label": "Quaresma de São Miguel",
-          "weekendsOnly": true,
-          "channel": {
-            "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
-            "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",
-            "title": "Padre Alex Nogueira",
-            "handle": "@padrealexnogueira"
-          },
-          "maxVideos": 1,
-          "maxAgeHours": 22,
-          "titleFilter": "quaresma de são miguel",
-          "required": true
-        },
-        {
           "id": "morning-novena-miguel",
           "kind": "latest",
           "label": "Novena aos Arcanjos Miguel, Gabriel e Rafael",
@@ -270,22 +254,6 @@
           "maxVideos": 1,
           "maxAgeHours": 8,
           "titleFilter": "boa noite",
-          "required": true
-        },
-        {
-          "id": "afternoon-quaresma",
-          "kind": "latest",
-          "label": "Quaresma de São Miguel",
-          "weekdaysOnly": true,
-          "channel": {
-            "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
-            "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",
-            "title": "Padre Alex Nogueira",
-            "handle": "@padrealexnogueira"
-          },
-          "maxVideos": 1,
-          "maxAgeHours": 22,
-          "titleFilter": "quaresma de são miguel",
           "required": true
         },
         {

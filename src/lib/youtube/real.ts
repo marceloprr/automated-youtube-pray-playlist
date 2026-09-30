@@ -93,22 +93,37 @@ export class RealYouTubeClient implements YouTubeClient {
   }
 
   async listUploads(uploadsPlaylistId: string, limit: number): Promise<VideoRef[]> {
-    const json = await this.request("playlistItems", {
-      params: {
+    const target = Math.max(1, limit);
+    const items: VideoRef[] = [];
+    let pageToken: string | undefined;
+
+    while (items.length < target) {
+      const params: Record<string, string> = {
         part: "snippet,contentDetails",
         playlistId: uploadsPlaylistId,
-        maxResults: String(Math.min(50, Math.max(1, limit))),
-      },
-    });
-    const items: VideoRef[] = (json.items ?? []).map((item: Json) => ({
-      videoId: item.contentDetails?.videoId ?? item.snippet?.resourceId?.videoId,
-      title: item.snippet?.title ?? "Untitled",
-      channelTitle: item.snippet?.videoOwnerChannelTitle ?? item.snippet?.channelTitle ?? "",
-      publishedAt:
-        item.contentDetails?.videoPublishedAt ?? item.snippet?.publishedAt ?? new Date(0).toISOString(),
-      thumbnailUrl: pickThumb(item.snippet?.thumbnails),
-    }));
-    const withDuration = await this.attachDurations(items.filter((v) => v.videoId));
+        maxResults: String(Math.min(50, target - items.length)),
+      };
+      if (pageToken) params.pageToken = pageToken;
+
+      const json = await this.request("playlistItems", { params });
+      for (const item of json.items ?? []) {
+        items.push({
+          videoId: item.contentDetails?.videoId ?? item.snippet?.resourceId?.videoId,
+          title: item.snippet?.title ?? "Untitled",
+          channelTitle: item.snippet?.videoOwnerChannelTitle ?? item.snippet?.channelTitle ?? "",
+          publishedAt:
+            item.contentDetails?.videoPublishedAt ??
+            item.snippet?.publishedAt ??
+            new Date(0).toISOString(),
+          thumbnailUrl: pickThumb(item.snippet?.thumbnails),
+        });
+      }
+
+      pageToken = typeof json.nextPageToken === "string" ? json.nextPageToken : undefined;
+      if (!pageToken || !(json.items ?? []).length) break;
+    }
+
+    const withDuration = await this.attachDurations(items.filter((v) => v.videoId).slice(0, target));
     return withDuration.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
   }
 

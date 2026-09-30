@@ -51,17 +51,25 @@ export type FixedItem = {
   cached?: VideoRef;
 } & ItemSchedule;
 
+/** Which matching upload to keep when several pass the title and age filters. */
+export type MatchPreference = "newest" | "oldest";
+
 export type LatestItem = {
   id: string;
   kind: "latest";
   label: string;
   channel: ChannelRef;
-  /** How many of the newest matching uploads to pull in. */
+  /** How many matching uploads to pull in (from the preferred end of the list). */
   maxVideos: number;
   /** Only consider uploads published within this many hours of the run. */
   maxAgeHours: number;
   /** Optional case-insensitive substring or /regex/ the title must match. */
   titleFilter?: string;
+  /**
+   * When several uploads match, keep the newest (default) or the oldest.
+   * Useful for seasonal series that exist in more than one year.
+   */
+  matchPreference?: MatchPreference;
   /** Fail the run when no upload matches, instead of skipping the slot. */
   required: boolean;
 } & ItemSchedule;

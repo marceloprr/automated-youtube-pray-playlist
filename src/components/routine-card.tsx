@@ -151,11 +151,6 @@ export function RoutineCard({
                   : "—"}
           </Badge>
         </div>
-        {offToday && routine.id === "afternoon" && (
-          <p className="mt-2 text-xs text-muted-foreground">
-            Quaresma is included in the morning playlist on weekends instead.
-          </p>
-        )}
       </CardHeader>
 
       <Separator />

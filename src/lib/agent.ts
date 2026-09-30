@@ -16,7 +16,10 @@ import type { PlaylistMeta, YouTubeClient } from "@/lib/youtube/client";
 import { matchesTitleFilter, sumDurationLabels } from "@/lib/youtube/client";
 import { getYouTubeClient } from "@/lib/youtube";
 
+/** How many recent uploads to scan for a typical "newest" daily slot. */
 const UPLOAD_SCAN_SIZE = 25;
+/** Deeper scan when preferring the oldest match (e.g. last year's novena). */
+const UPLOAD_SCAN_SIZE_OLDEST = 300;
 
 function renderTemplate(
   template: string,
@@ -115,17 +118,25 @@ export async function planRoutine(
 
     let uploads: VideoRef[] = [];
     let fetchError: string | undefined;
+    const preferOldest = item.matchPreference === "oldest";
+    const scanSize = preferOldest ? UPLOAD_SCAN_SIZE_OLDEST : UPLOAD_SCAN_SIZE;
     try {
-      uploads = await client.listUploads(item.channel.uploadsPlaylistId, UPLOAD_SCAN_SIZE);
+      uploads = await client.listUploads(item.channel.uploadsPlaylistId, scanSize);
     } catch (error) {
       fetchError = error instanceof Error ? error.message : String(error);
     }
 
     const cutoff = now.getTime() - item.maxAgeHours * 3_600_000;
-    const fresh = uploads
+    const matched = uploads
       .filter((v) => new Date(v.publishedAt).getTime() >= cutoff)
       .filter((v) => matchesTitleFilter(v.title, item.titleFilter))
-      .slice(0, Math.max(1, item.maxVideos));
+      // listUploads returns newest-first; reverse when the slot wants the oldest match.
+      .sort((a, b) =>
+        preferOldest
+          ? a.publishedAt.localeCompare(b.publishedAt)
+          : b.publishedAt.localeCompare(a.publishedAt),
+      );
+    const fresh = matched.slice(0, Math.max(1, item.maxVideos));
 
     let warning: string | undefined;
     if (fetchError) {

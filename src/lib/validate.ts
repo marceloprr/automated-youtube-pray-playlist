@@ -60,6 +60,7 @@ export function sanitizeItem(raw: unknown, existing?: RoutineItem): RoutineItem 
   const titleFilter = str(input.titleFilter, "", 120).trim();
   const activeFrom = str(input.activeFrom, "", 10).trim();
   const activeUntil = str(input.activeUntil, "", 10).trim();
+  const matchPreference = input.matchPreference === "oldest" ? "oldest" : "newest";
   return {
     id: str(input.id, makeId("item"), 64),
     kind: "latest",
@@ -74,8 +75,10 @@ export function sanitizeItem(raw: unknown, existing?: RoutineItem): RoutineItem 
         : prevChannel?.thumbnailUrl,
     },
     maxVideos: num(input.maxVideos, 1, 1, 10),
-    maxAgeHours: num(input.maxAgeHours, 24, 1, 168),
+    // Up to one year — seasonal novenas often reuse last year's recordings.
+    maxAgeHours: num(input.maxAgeHours, 24, 1, 8760),
     titleFilter: titleFilter || undefined,
+    matchPreference: matchPreference === "newest" ? undefined : matchPreference,
     required: input.required !== false,
     weekdaysOnly: input.weekdaysOnly === true ? true : undefined,
     weekendsOnly: input.weekendsOnly === true ? true : undefined,
