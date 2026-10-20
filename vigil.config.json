@@ -76,6 +76,25 @@
           "titleFilter": "nossa senhora aparecida",
           "required": false,
           "activeUntil": "2026-10-11"
+        },
+        {
+          "id": "morning-novena-judas",
+          "kind": "latest",
+          "label": "Novena a São Judas Tadeu",
+          "weekendsOnly": true,
+          "channel": {
+            "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
+            "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",
+            "title": "Padre Alex Nogueira",
+            "handle": "@padrealexnogueira"
+          },
+          "maxVideos": 1,
+          "maxAgeHours": 48,
+          "titleFilter": "são judas tadeu",
+          "matchPreference": "oldest",
+          "required": false,
+          "activeFrom": "2026-10-20",
+          "activeUntil": "2026-10-28"
         }
       ]
     },
@@ -128,6 +147,25 @@
           "titleFilter": "nossa senhora aparecida",
           "required": false,
           "activeUntil": "2026-10-11"
+        },
+        {
+          "id": "afternoon-novena-judas",
+          "kind": "latest",
+          "label": "Novena a São Judas Tadeu",
+          "weekdaysOnly": true,
+          "channel": {
+            "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
+            "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",
+            "title": "Padre Alex Nogueira",
+            "handle": "@padrealexnogueira"
+          },
+          "maxVideos": 1,
+          "maxAgeHours": 48,
+          "titleFilter": "são judas tadeu",
+          "matchPreference": "oldest",
+          "required": false,
+          "activeFrom": "2026-10-20",
+          "activeUntil": "2026-10-28"
         }
       ]
     }
