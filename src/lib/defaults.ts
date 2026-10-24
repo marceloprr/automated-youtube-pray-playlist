@@ -21,17 +21,17 @@ export const PADRE_ALEX: ChannelRef = {
   uploadsPlaylistId: "UUVCYH3CK9T4SW3yuO4jNOyw",
 };
 
-/** Pre-recorded Novena pelas Almas do Purgatório (day 1 = 2026-10-24). */
+/** Last year's (2025) Novena pelas Almas do Purgatório (day 1 = 2026-10-24). */
 const ALMAS_PURGATORIO_DAYS: { day: number; date: string; videoId: string }[] = [
-  { day: 1, date: "2026-10-24", videoId: "qg8QJzzHwzc" },
-  { day: 2, date: "2026-10-25", videoId: "yvIrZ6mRYns" },
-  { day: 3, date: "2026-10-26", videoId: "tuVhLaNrbBM" },
-  { day: 4, date: "2026-10-27", videoId: "RRMdArOhC30" },
-  { day: 5, date: "2026-10-28", videoId: "7HvWox3tx9A" },
-  { day: 6, date: "2026-10-29", videoId: "CJRk1X-3Uw0" },
-  { day: 7, date: "2026-10-30", videoId: "XFCVDPogRzw" },
-  { day: 8, date: "2026-10-31", videoId: "7LZK77ylivU" },
-  { day: 9, date: "2026-11-01", videoId: "HJWqNjQkfnc" },
+  { day: 1, date: "2026-10-24", videoId: "BPihcH2Y5LQ" },
+  { day: 2, date: "2026-10-25", videoId: "9hPY3ILReZc" },
+  { day: 3, date: "2026-10-26", videoId: "D4MWKReG_z0" },
+  { day: 4, date: "2026-10-27", videoId: "qIwbimvZoVs" },
+  { day: 5, date: "2026-10-28", videoId: "McEVMHud_ho" },
+  { day: 6, date: "2026-10-29", videoId: "Gf6WR0nv3TQ" },
+  { day: 7, date: "2026-10-30", videoId: "O4mx-Mjw0pg" },
+  { day: 8, date: "2026-10-31", videoId: "x3BaF-dB-7E" },
+  { day: 9, date: "2026-11-01", videoId: "IeVw-t7x0fo" },
 ];
 
 function almasPurgatorioSlots(
