@@ -110,6 +110,24 @@ export const MORNING: RoutineConfig = {
         thumbnailUrl: "https://i.ytimg.com/vi/W6TYXyApVq8/mqdefault.jpg",
       },
     },
+    {
+      id: "morning-novena-judas",
+      kind: "latest",
+      label: "Novena a São Judas Tadeu",
+      weekendsOnly: true,
+      channel: PADRE_ALEX,
+      maxVideos: 1,
+      // One day behind the channel. An episode goes up around 23:00 in São
+      // Paulo the evening before *his* day, so by Saturday 05:45 here the one
+      // we want is about 32h old and his current one about 8h. 48h keeps those
+      // two and drops the one before; oldest is the day we are behind.
+      maxAgeHours: 48,
+      titleFilter: "são judas tadeu",
+      matchPreference: "oldest",
+      required: false,
+      activeFrom: "2026-10-20",
+      activeUntil: "2026-10-28",
+    },
     ...almasPurgatorioSlots("morning", { weekendsOnly: true }),
   ],
 };
@@ -143,6 +161,24 @@ export const AFTERNOON: RoutineConfig = {
       maxAgeHours: 8,
       titleFilter: "boa noite",
       required: true,
+    },
+    {
+      id: "afternoon-novena-judas",
+      kind: "latest",
+      label: "Novena a São Judas Tadeu",
+      weekdaysOnly: true,
+      channel: PADRE_ALEX,
+      maxVideos: 1,
+      // Same one-day lag as the weekend copy. At 16:00 the episode he published
+      // last night is ~18h old and the one from the night before ~42h, so the
+      // oldest match inside 48h is the day behind him. The window closes on
+      // the feast, 28 October.
+      maxAgeHours: 48,
+      titleFilter: "são judas tadeu",
+      matchPreference: "oldest",
+      required: false,
+      activeFrom: "2026-10-20",
+      activeUntil: "2026-10-28",
     },
     ...almasPurgatorioSlots("afternoon", { weekdaysOnly: true }),
   ],

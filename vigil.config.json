@@ -61,6 +61,25 @@
           }
         },
         {
+          "id": "morning-novena-judas",
+          "kind": "latest",
+          "label": "Novena a São Judas Tadeu",
+          "weekendsOnly": true,
+          "channel": {
+            "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
+            "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",
+            "title": "Padre Alex Nogueira",
+            "handle": "@padrealexnogueira"
+          },
+          "maxVideos": 1,
+          "maxAgeHours": 48,
+          "titleFilter": "são judas tadeu",
+          "matchPreference": "oldest",
+          "required": false,
+          "activeFrom": "2026-10-20",
+          "activeUntil": "2026-10-28"
+        },
+        {
           "id": "morning-novena-almas-1",
           "kind": "fixed",
           "label": "1º dia - Novena pelas Almas do Purgatório",
@@ -238,6 +257,25 @@
           "maxAgeHours": 8,
           "titleFilter": "boa noite",
           "required": true
+        },
+        {
+          "id": "afternoon-novena-judas",
+          "kind": "latest",
+          "label": "Novena a São Judas Tadeu",
+          "weekdaysOnly": true,
+          "channel": {
+            "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
+            "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",
+            "title": "Padre Alex Nogueira",
+            "handle": "@padrealexnogueira"
+          },
+          "maxVideos": 1,
+          "maxAgeHours": 48,
+          "titleFilter": "são judas tadeu",
+          "matchPreference": "oldest",
+          "required": false,
+          "activeFrom": "2026-10-20",
+          "activeUntil": "2026-10-28"
         },
         {
           "id": "afternoon-novena-almas-1",
