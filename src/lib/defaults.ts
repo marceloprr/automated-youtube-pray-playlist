@@ -1,4 +1,4 @@
-import type { AppConfig, ChannelRef, RoutineConfig } from "@/lib/types";
+import type { AppConfig, ChannelRef, FixedItem, RoutineConfig } from "@/lib/types";
 
 export const DEFAULT_TIMEZONE = process.env.PRAYER_TIMEZONE || "America/New_York";
 export const DEFAULT_LOCALE = process.env.PRAYER_LOCALE || "pt-BR";
@@ -20,6 +20,41 @@ export const PADRE_ALEX: ChannelRef = {
   handle: "@padrealexnogueira",
   uploadsPlaylistId: "UUVCYH3CK9T4SW3yuO4jNOyw",
 };
+
+/** Pre-recorded Novena pelas Almas do Purgatório (day 1 = 2026-10-24). */
+const ALMAS_PURGATORIO_DAYS: { day: number; date: string; videoId: string }[] = [
+  { day: 1, date: "2026-10-24", videoId: "qg8QJzzHwzc" },
+  { day: 2, date: "2026-10-25", videoId: "yvIrZ6mRYns" },
+  { day: 3, date: "2026-10-26", videoId: "tuVhLaNrbBM" },
+  { day: 4, date: "2026-10-27", videoId: "RRMdArOhC30" },
+  { day: 5, date: "2026-10-28", videoId: "7HvWox3tx9A" },
+  { day: 6, date: "2026-10-29", videoId: "CJRk1X-3Uw0" },
+  { day: 7, date: "2026-10-30", videoId: "XFCVDPogRzw" },
+  { day: 8, date: "2026-10-31", videoId: "7LZK77ylivU" },
+  { day: 9, date: "2026-11-01", videoId: "HJWqNjQkfnc" },
+];
+
+function almasPurgatorioSlots(
+  prefix: "morning" | "afternoon",
+  schedule: { weekdaysOnly?: true; weekendsOnly?: true },
+): FixedItem[] {
+  return ALMAS_PURGATORIO_DAYS.map(({ day, date, videoId }) => ({
+    id: `${prefix}-novena-almas-${day}`,
+    kind: "fixed" as const,
+    label: `${day}º dia - Novena pelas Almas do Purgatório`,
+    ...schedule,
+    videoId,
+    cached: {
+      videoId,
+      title: `${day}º dia - Novena pelas Almas do Purgatório`,
+      channelTitle: "Padre Alex Nogueira",
+      publishedAt: "",
+      thumbnailUrl: `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`,
+    },
+    activeFrom: date,
+    activeUntil: date,
+  }));
+}
 
 export const MORNING: RoutineConfig = {
   id: "morning",
@@ -76,18 +111,6 @@ export const MORNING: RoutineConfig = {
       },
     },
     {
-      id: "morning-novena-aparecida",
-      kind: "latest",
-      label: "Novena Nossa Senhora Aparecida",
-      weekendsOnly: true,
-      channel: PADRE_ALEX,
-      maxVideos: 1,
-      maxAgeHours: 24,
-      titleFilter: "nossa senhora aparecida",
-      required: false,
-      activeUntil: "2026-10-11",
-    },
-    {
       id: "morning-novena-judas",
       kind: "latest",
       label: "Novena a São Judas Tadeu",
@@ -105,6 +128,7 @@ export const MORNING: RoutineConfig = {
       activeFrom: "2026-10-20",
       activeUntil: "2026-10-28",
     },
+    ...almasPurgatorioSlots("morning", { weekendsOnly: true }),
   ],
 };
 
@@ -139,18 +163,6 @@ export const AFTERNOON: RoutineConfig = {
       required: true,
     },
     {
-      id: "afternoon-novena-aparecida",
-      kind: "latest",
-      label: "Novena Nossa Senhora Aparecida",
-      weekdaysOnly: true,
-      channel: PADRE_ALEX,
-      maxVideos: 1,
-      maxAgeHours: 24,
-      titleFilter: "nossa senhora aparecida",
-      required: false,
-      activeUntil: "2026-10-11",
-    },
-    {
       id: "afternoon-novena-judas",
       kind: "latest",
       label: "Novena a São Judas Tadeu",
@@ -168,6 +180,7 @@ export const AFTERNOON: RoutineConfig = {
       activeFrom: "2026-10-20",
       activeUntil: "2026-10-28",
     },
+    ...almasPurgatorioSlots("afternoon", { weekdaysOnly: true }),
   ],
 };
 
