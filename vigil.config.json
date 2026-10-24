@@ -61,21 +61,148 @@
           }
         },
         {
-          "id": "morning-novena-aparecida",
-          "kind": "latest",
-          "label": "Novena Nossa Senhora Aparecida",
+          "id": "morning-novena-almas-1",
+          "kind": "fixed",
+          "label": "1º dia - Novena pelas Almas do Purgatório",
           "weekendsOnly": true,
-          "channel": {
-            "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
-            "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",
-            "title": "Padre Alex Nogueira",
-            "handle": "@padrealexnogueira"
+          "videoId": "qg8QJzzHwzc",
+          "cached": {
+            "videoId": "qg8QJzzHwzc",
+            "title": "1º dia - Novena pelas Almas do Purgatório",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/qg8QJzzHwzc/mqdefault.jpg"
           },
-          "maxVideos": 1,
-          "maxAgeHours": 24,
-          "titleFilter": "nossa senhora aparecida",
-          "required": false,
-          "activeUntil": "2026-10-11"
+          "activeFrom": "2026-10-24",
+          "activeUntil": "2026-10-24"
+        },
+        {
+          "id": "morning-novena-almas-2",
+          "kind": "fixed",
+          "label": "2º dia - Novena pelas Almas do Purgatório",
+          "weekendsOnly": true,
+          "videoId": "yvIrZ6mRYns",
+          "cached": {
+            "videoId": "yvIrZ6mRYns",
+            "title": "2º dia - Novena pelas Almas do Purgatório",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/yvIrZ6mRYns/mqdefault.jpg"
+          },
+          "activeFrom": "2026-10-25",
+          "activeUntil": "2026-10-25"
+        },
+        {
+          "id": "morning-novena-almas-3",
+          "kind": "fixed",
+          "label": "3º dia - Novena pelas Almas do Purgatório",
+          "weekendsOnly": true,
+          "videoId": "tuVhLaNrbBM",
+          "cached": {
+            "videoId": "tuVhLaNrbBM",
+            "title": "3º dia - Novena pelas Almas do Purgatório",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/tuVhLaNrbBM/mqdefault.jpg"
+          },
+          "activeFrom": "2026-10-26",
+          "activeUntil": "2026-10-26"
+        },
+        {
+          "id": "morning-novena-almas-4",
+          "kind": "fixed",
+          "label": "4º dia - Novena pelas Almas do Purgatório",
+          "weekendsOnly": true,
+          "videoId": "RRMdArOhC30",
+          "cached": {
+            "videoId": "RRMdArOhC30",
+            "title": "4º dia - Novena pelas Almas do Purgatório",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/RRMdArOhC30/mqdefault.jpg"
+          },
+          "activeFrom": "2026-10-27",
+          "activeUntil": "2026-10-27"
+        },
+        {
+          "id": "morning-novena-almas-5",
+          "kind": "fixed",
+          "label": "5º dia - Novena pelas Almas do Purgatório",
+          "weekendsOnly": true,
+          "videoId": "7HvWox3tx9A",
+          "cached": {
+            "videoId": "7HvWox3tx9A",
+            "title": "5º dia - Novena pelas Almas do Purgatório",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/7HvWox3tx9A/mqdefault.jpg"
+          },
+          "activeFrom": "2026-10-28",
+          "activeUntil": "2026-10-28"
+        },
+        {
+          "id": "morning-novena-almas-6",
+          "kind": "fixed",
+          "label": "6º dia - Novena pelas Almas do Purgatório",
+          "weekendsOnly": true,
+          "videoId": "CJRk1X-3Uw0",
+          "cached": {
+            "videoId": "CJRk1X-3Uw0",
+            "title": "6º dia - Novena pelas Almas do Purgatório",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/CJRk1X-3Uw0/mqdefault.jpg"
+          },
+          "activeFrom": "2026-10-29",
+          "activeUntil": "2026-10-29"
+        },
+        {
+          "id": "morning-novena-almas-7",
+          "kind": "fixed",
+          "label": "7º dia - Novena pelas Almas do Purgatório",
+          "weekendsOnly": true,
+          "videoId": "XFCVDPogRzw",
+          "cached": {
+            "videoId": "XFCVDPogRzw",
+            "title": "7º dia - Novena pelas Almas do Purgatório",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/XFCVDPogRzw/mqdefault.jpg"
+          },
+          "activeFrom": "2026-10-30",
+          "activeUntil": "2026-10-30"
+        },
+        {
+          "id": "morning-novena-almas-8",
+          "kind": "fixed",
+          "label": "8º dia - Novena pelas Almas do Purgatório",
+          "weekendsOnly": true,
+          "videoId": "7LZK77ylivU",
+          "cached": {
+            "videoId": "7LZK77ylivU",
+            "title": "8º dia - Novena pelas Almas do Purgatório",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/7LZK77ylivU/mqdefault.jpg"
+          },
+          "activeFrom": "2026-10-31",
+          "activeUntil": "2026-10-31"
+        },
+        {
+          "id": "morning-novena-almas-9",
+          "kind": "fixed",
+          "label": "9º dia - Novena pelas Almas do Purgatório",
+          "weekendsOnly": true,
+          "videoId": "HJWqNjQkfnc",
+          "cached": {
+            "videoId": "HJWqNjQkfnc",
+            "title": "9º dia - Novena pelas Almas do Purgatório",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/HJWqNjQkfnc/mqdefault.jpg"
+          },
+          "activeFrom": "2026-11-01",
+          "activeUntil": "2026-11-01"
         }
       ]
     },
@@ -113,21 +240,148 @@
           "required": true
         },
         {
-          "id": "afternoon-novena-aparecida",
-          "kind": "latest",
-          "label": "Novena Nossa Senhora Aparecida",
+          "id": "afternoon-novena-almas-1",
+          "kind": "fixed",
+          "label": "1º dia - Novena pelas Almas do Purgatório",
           "weekdaysOnly": true,
-          "channel": {
-            "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
-            "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",
-            "title": "Padre Alex Nogueira",
-            "handle": "@padrealexnogueira"
+          "videoId": "qg8QJzzHwzc",
+          "cached": {
+            "videoId": "qg8QJzzHwzc",
+            "title": "1º dia - Novena pelas Almas do Purgatório",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/qg8QJzzHwzc/mqdefault.jpg"
           },
-          "maxVideos": 1,
-          "maxAgeHours": 24,
-          "titleFilter": "nossa senhora aparecida",
-          "required": false,
-          "activeUntil": "2026-10-11"
+          "activeFrom": "2026-10-24",
+          "activeUntil": "2026-10-24"
+        },
+        {
+          "id": "afternoon-novena-almas-2",
+          "kind": "fixed",
+          "label": "2º dia - Novena pelas Almas do Purgatório",
+          "weekdaysOnly": true,
+          "videoId": "yvIrZ6mRYns",
+          "cached": {
+            "videoId": "yvIrZ6mRYns",
+            "title": "2º dia - Novena pelas Almas do Purgatório",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/yvIrZ6mRYns/mqdefault.jpg"
+          },
+          "activeFrom": "2026-10-25",
+          "activeUntil": "2026-10-25"
+        },
+        {
+          "id": "afternoon-novena-almas-3",
+          "kind": "fixed",
+          "label": "3º dia - Novena pelas Almas do Purgatório",
+          "weekdaysOnly": true,
+          "videoId": "tuVhLaNrbBM",
+          "cached": {
+            "videoId": "tuVhLaNrbBM",
+            "title": "3º dia - Novena pelas Almas do Purgatório",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/tuVhLaNrbBM/mqdefault.jpg"
+          },
+          "activeFrom": "2026-10-26",
+          "activeUntil": "2026-10-26"
+        },
+        {
+          "id": "afternoon-novena-almas-4",
+          "kind": "fixed",
+          "label": "4º dia - Novena pelas Almas do Purgatório",
+          "weekdaysOnly": true,
+          "videoId": "RRMdArOhC30",
+          "cached": {
+            "videoId": "RRMdArOhC30",
+            "title": "4º dia - Novena pelas Almas do Purgatório",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/RRMdArOhC30/mqdefault.jpg"
+          },
+          "activeFrom": "2026-10-27",
+          "activeUntil": "2026-10-27"
+        },
+        {
+          "id": "afternoon-novena-almas-5",
+          "kind": "fixed",
+          "label": "5º dia - Novena pelas Almas do Purgatório",
+          "weekdaysOnly": true,
+          "videoId": "7HvWox3tx9A",
+          "cached": {
+            "videoId": "7HvWox3tx9A",
+            "title": "5º dia - Novena pelas Almas do Purgatório",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/7HvWox3tx9A/mqdefault.jpg"
+          },
+          "activeFrom": "2026-10-28",
+          "activeUntil": "2026-10-28"
+        },
+        {
+          "id": "afternoon-novena-almas-6",
+          "kind": "fixed",
+          "label": "6º dia - Novena pelas Almas do Purgatório",
+          "weekdaysOnly": true,
+          "videoId": "CJRk1X-3Uw0",
+          "cached": {
+            "videoId": "CJRk1X-3Uw0",
+            "title": "6º dia - Novena pelas Almas do Purgatório",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/CJRk1X-3Uw0/mqdefault.jpg"
+          },
+          "activeFrom": "2026-10-29",
+          "activeUntil": "2026-10-29"
+        },
+        {
+          "id": "afternoon-novena-almas-7",
+          "kind": "fixed",
+          "label": "7º dia - Novena pelas Almas do Purgatório",
+          "weekdaysOnly": true,
+          "videoId": "XFCVDPogRzw",
+          "cached": {
+            "videoId": "XFCVDPogRzw",
+            "title": "7º dia - Novena pelas Almas do Purgatório",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/XFCVDPogRzw/mqdefault.jpg"
+          },
+          "activeFrom": "2026-10-30",
+          "activeUntil": "2026-10-30"
+        },
+        {
+          "id": "afternoon-novena-almas-8",
+          "kind": "fixed",
+          "label": "8º dia - Novena pelas Almas do Purgatório",
+          "weekdaysOnly": true,
+          "videoId": "7LZK77ylivU",
+          "cached": {
+            "videoId": "7LZK77ylivU",
+            "title": "8º dia - Novena pelas Almas do Purgatório",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/7LZK77ylivU/mqdefault.jpg"
+          },
+          "activeFrom": "2026-10-31",
+          "activeUntil": "2026-10-31"
+        },
+        {
+          "id": "afternoon-novena-almas-9",
+          "kind": "fixed",
+          "label": "9º dia - Novena pelas Almas do Purgatório",
+          "weekdaysOnly": true,
+          "videoId": "HJWqNjQkfnc",
+          "cached": {
+            "videoId": "HJWqNjQkfnc",
+            "title": "9º dia - Novena pelas Almas do Purgatório",
+            "channelTitle": "Padre Alex Nogueira",
+            "publishedAt": "",
+            "thumbnailUrl": "https://i.ytimg.com/vi/HJWqNjQkfnc/mqdefault.jpg"
+          },
+          "activeFrom": "2026-11-01",
+          "activeUntil": "2026-11-01"
         }
       ]
     }
