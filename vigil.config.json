@@ -61,167 +61,132 @@
           }
         },
         {
-          "id": "morning-novena-judas",
-          "kind": "latest",
-          "label": "Novena a São Judas Tadeu",
-          "weekendsOnly": true,
-          "channel": {
-            "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
-            "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",
-            "title": "Padre Alex Nogueira",
-            "handle": "@padrealexnogueira"
-          },
-          "maxVideos": 1,
-          "maxAgeHours": 48,
-          "titleFilter": "são judas tadeu",
-          "matchPreference": "oldest",
-          "required": false,
-          "activeFrom": "2026-10-20",
-          "activeUntil": "2026-10-28"
-        },
-        {
-          "id": "morning-novena-almas-1",
+          "id": "morning-novena-divina-providencia-2",
           "kind": "fixed",
-          "label": "1º dia - Novena pelas Almas do Purgatório",
+          "label": "2º dia - Novena a Nossa Senhora da Divina Providência",
           "weekendsOnly": true,
-          "videoId": "BPihcH2Y5LQ",
+          "videoId": "FVQVIinZtM8",
           "cached": {
-            "videoId": "BPihcH2Y5LQ",
-            "title": "1º dia - Novena pelas Almas do Purgatório",
+            "videoId": "FVQVIinZtM8",
+            "title": "2º dia - Novena a Nossa Senhora da Divina Providência",
             "channelTitle": "Padre Alex Nogueira",
             "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/BPihcH2Y5LQ/mqdefault.jpg"
+            "thumbnailUrl": "https://i.ytimg.com/vi/FVQVIinZtM8/mqdefault.jpg"
           },
-          "activeFrom": "2026-10-24",
-          "activeUntil": "2026-10-24"
+          "activeFrom": "2026-11-03",
+          "activeUntil": "2026-11-03"
         },
         {
-          "id": "morning-novena-almas-2",
+          "id": "morning-novena-divina-providencia-3",
           "kind": "fixed",
-          "label": "2º dia - Novena pelas Almas do Purgatório",
+          "label": "3º dia - Novena a Nossa Senhora da Divina Providência",
           "weekendsOnly": true,
-          "videoId": "9hPY3ILReZc",
+          "videoId": "68G7wlP43us",
           "cached": {
-            "videoId": "9hPY3ILReZc",
-            "title": "2º dia - Novena pelas Almas do Purgatório",
+            "videoId": "68G7wlP43us",
+            "title": "3º dia - Novena a Nossa Senhora da Divina Providência",
             "channelTitle": "Padre Alex Nogueira",
             "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/9hPY3ILReZc/mqdefault.jpg"
+            "thumbnailUrl": "https://i.ytimg.com/vi/68G7wlP43us/mqdefault.jpg"
           },
-          "activeFrom": "2026-10-25",
-          "activeUntil": "2026-10-25"
+          "activeFrom": "2026-11-04",
+          "activeUntil": "2026-11-04"
         },
         {
-          "id": "morning-novena-almas-3",
+          "id": "morning-novena-divina-providencia-4",
           "kind": "fixed",
-          "label": "3º dia - Novena pelas Almas do Purgatório",
+          "label": "4º dia - Novena a Nossa Senhora da Divina Providência",
           "weekendsOnly": true,
-          "videoId": "D4MWKReG_z0",
+          "videoId": "YQgPPYAZEdE",
           "cached": {
-            "videoId": "D4MWKReG_z0",
-            "title": "3º dia - Novena pelas Almas do Purgatório",
+            "videoId": "YQgPPYAZEdE",
+            "title": "4º dia - Novena a Nossa Senhora da Divina Providência",
             "channelTitle": "Padre Alex Nogueira",
             "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/D4MWKReG_z0/mqdefault.jpg"
+            "thumbnailUrl": "https://i.ytimg.com/vi/YQgPPYAZEdE/mqdefault.jpg"
           },
-          "activeFrom": "2026-10-26",
-          "activeUntil": "2026-10-26"
+          "activeFrom": "2026-11-05",
+          "activeUntil": "2026-11-05"
         },
         {
-          "id": "morning-novena-almas-4",
+          "id": "morning-novena-divina-providencia-5",
           "kind": "fixed",
-          "label": "4º dia - Novena pelas Almas do Purgatório",
+          "label": "5º dia - Novena a Nossa Senhora da Divina Providência",
           "weekendsOnly": true,
-          "videoId": "qIwbimvZoVs",
+          "videoId": "1TKUaPehsR4",
           "cached": {
-            "videoId": "qIwbimvZoVs",
-            "title": "4º dia - Novena pelas Almas do Purgatório",
+            "videoId": "1TKUaPehsR4",
+            "title": "5º dia - Novena a Nossa Senhora da Divina Providência",
             "channelTitle": "Padre Alex Nogueira",
             "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/qIwbimvZoVs/mqdefault.jpg"
+            "thumbnailUrl": "https://i.ytimg.com/vi/1TKUaPehsR4/mqdefault.jpg"
           },
-          "activeFrom": "2026-10-27",
-          "activeUntil": "2026-10-27"
+          "activeFrom": "2026-11-06",
+          "activeUntil": "2026-11-06"
         },
         {
-          "id": "morning-novena-almas-5",
+          "id": "morning-novena-divina-providencia-6",
           "kind": "fixed",
-          "label": "5º dia - Novena pelas Almas do Purgatório",
+          "label": "6º dia - Novena a Nossa Senhora da Divina Providência",
           "weekendsOnly": true,
-          "videoId": "McEVMHud_ho",
+          "videoId": "aoKaTiXhEss",
           "cached": {
-            "videoId": "McEVMHud_ho",
-            "title": "5º dia - Novena pelas Almas do Purgatório",
+            "videoId": "aoKaTiXhEss",
+            "title": "6º dia - Novena a Nossa Senhora da Divina Providência",
             "channelTitle": "Padre Alex Nogueira",
             "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/McEVMHud_ho/mqdefault.jpg"
+            "thumbnailUrl": "https://i.ytimg.com/vi/aoKaTiXhEss/mqdefault.jpg"
           },
-          "activeFrom": "2026-10-28",
-          "activeUntil": "2026-10-28"
+          "activeFrom": "2026-11-07",
+          "activeUntil": "2026-11-07"
         },
         {
-          "id": "morning-novena-almas-6",
+          "id": "morning-novena-divina-providencia-7",
           "kind": "fixed",
-          "label": "6º dia - Novena pelas Almas do Purgatório",
+          "label": "7º dia - Novena a Nossa Senhora da Divina Providência",
           "weekendsOnly": true,
-          "videoId": "Gf6WR0nv3TQ",
+          "videoId": "BRavQOaHddQ",
           "cached": {
-            "videoId": "Gf6WR0nv3TQ",
-            "title": "6º dia - Novena pelas Almas do Purgatório",
+            "videoId": "BRavQOaHddQ",
+            "title": "7º dia - Novena a Nossa Senhora da Divina Providência",
             "channelTitle": "Padre Alex Nogueira",
             "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/Gf6WR0nv3TQ/mqdefault.jpg"
+            "thumbnailUrl": "https://i.ytimg.com/vi/BRavQOaHddQ/mqdefault.jpg"
           },
-          "activeFrom": "2026-10-29",
-          "activeUntil": "2026-10-29"
+          "activeFrom": "2026-11-08",
+          "activeUntil": "2026-11-08"
         },
         {
-          "id": "morning-novena-almas-7",
+          "id": "morning-novena-divina-providencia-8",
           "kind": "fixed",
-          "label": "7º dia - Novena pelas Almas do Purgatório",
+          "label": "8º dia - Novena a Nossa Senhora da Divina Providência",
           "weekendsOnly": true,
-          "videoId": "O4mx-Mjw0pg",
+          "videoId": "33itqPx8jaY",
           "cached": {
-            "videoId": "O4mx-Mjw0pg",
-            "title": "7º dia - Novena pelas Almas do Purgatório",
+            "videoId": "33itqPx8jaY",
+            "title": "8º dia - Novena a Nossa Senhora da Divina Providência",
             "channelTitle": "Padre Alex Nogueira",
             "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/O4mx-Mjw0pg/mqdefault.jpg"
+            "thumbnailUrl": "https://i.ytimg.com/vi/33itqPx8jaY/mqdefault.jpg"
           },
-          "activeFrom": "2026-10-30",
-          "activeUntil": "2026-10-30"
+          "activeFrom": "2026-11-09",
+          "activeUntil": "2026-11-09"
         },
         {
-          "id": "morning-novena-almas-8",
+          "id": "morning-novena-divina-providencia-9",
           "kind": "fixed",
-          "label": "8º dia - Novena pelas Almas do Purgatório",
+          "label": "9º dia - Novena a Nossa Senhora da Divina Providência",
           "weekendsOnly": true,
-          "videoId": "x3BaF-dB-7E",
+          "videoId": "oix67Lsi21w",
           "cached": {
-            "videoId": "x3BaF-dB-7E",
-            "title": "8º dia - Novena pelas Almas do Purgatório",
+            "videoId": "oix67Lsi21w",
+            "title": "9º dia - Novena a Nossa Senhora da Divina Providência",
             "channelTitle": "Padre Alex Nogueira",
             "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/x3BaF-dB-7E/mqdefault.jpg"
+            "thumbnailUrl": "https://i.ytimg.com/vi/oix67Lsi21w/mqdefault.jpg"
           },
-          "activeFrom": "2026-10-31",
-          "activeUntil": "2026-10-31"
-        },
-        {
-          "id": "morning-novena-almas-9",
-          "kind": "fixed",
-          "label": "9º dia - Novena pelas Almas do Purgatório",
-          "weekendsOnly": true,
-          "videoId": "IeVw-t7x0fo",
-          "cached": {
-            "videoId": "IeVw-t7x0fo",
-            "title": "9º dia - Novena pelas Almas do Purgatório",
-            "channelTitle": "Padre Alex Nogueira",
-            "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/IeVw-t7x0fo/mqdefault.jpg"
-          },
-          "activeFrom": "2026-11-01",
-          "activeUntil": "2026-11-01"
+          "activeFrom": "2026-11-10",
+          "activeUntil": "2026-11-10"
         }
       ]
     },
@@ -259,167 +224,132 @@
           "required": true
         },
         {
-          "id": "afternoon-novena-judas",
-          "kind": "latest",
-          "label": "Novena a São Judas Tadeu",
-          "weekdaysOnly": true,
-          "channel": {
-            "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
-            "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",
-            "title": "Padre Alex Nogueira",
-            "handle": "@padrealexnogueira"
-          },
-          "maxVideos": 1,
-          "maxAgeHours": 48,
-          "titleFilter": "são judas tadeu",
-          "matchPreference": "oldest",
-          "required": false,
-          "activeFrom": "2026-10-20",
-          "activeUntil": "2026-10-28"
-        },
-        {
-          "id": "afternoon-novena-almas-1",
+          "id": "afternoon-novena-divina-providencia-2",
           "kind": "fixed",
-          "label": "1º dia - Novena pelas Almas do Purgatório",
+          "label": "2º dia - Novena a Nossa Senhora da Divina Providência",
           "weekdaysOnly": true,
-          "videoId": "BPihcH2Y5LQ",
+          "videoId": "FVQVIinZtM8",
           "cached": {
-            "videoId": "BPihcH2Y5LQ",
-            "title": "1º dia - Novena pelas Almas do Purgatório",
+            "videoId": "FVQVIinZtM8",
+            "title": "2º dia - Novena a Nossa Senhora da Divina Providência",
             "channelTitle": "Padre Alex Nogueira",
             "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/BPihcH2Y5LQ/mqdefault.jpg"
+            "thumbnailUrl": "https://i.ytimg.com/vi/FVQVIinZtM8/mqdefault.jpg"
           },
-          "activeFrom": "2026-10-24",
-          "activeUntil": "2026-10-24"
+          "activeFrom": "2026-11-03",
+          "activeUntil": "2026-11-03"
         },
         {
-          "id": "afternoon-novena-almas-2",
+          "id": "afternoon-novena-divina-providencia-3",
           "kind": "fixed",
-          "label": "2º dia - Novena pelas Almas do Purgatório",
+          "label": "3º dia - Novena a Nossa Senhora da Divina Providência",
           "weekdaysOnly": true,
-          "videoId": "9hPY3ILReZc",
+          "videoId": "68G7wlP43us",
           "cached": {
-            "videoId": "9hPY3ILReZc",
-            "title": "2º dia - Novena pelas Almas do Purgatório",
+            "videoId": "68G7wlP43us",
+            "title": "3º dia - Novena a Nossa Senhora da Divina Providência",
             "channelTitle": "Padre Alex Nogueira",
             "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/9hPY3ILReZc/mqdefault.jpg"
+            "thumbnailUrl": "https://i.ytimg.com/vi/68G7wlP43us/mqdefault.jpg"
           },
-          "activeFrom": "2026-10-25",
-          "activeUntil": "2026-10-25"
+          "activeFrom": "2026-11-04",
+          "activeUntil": "2026-11-04"
         },
         {
-          "id": "afternoon-novena-almas-3",
+          "id": "afternoon-novena-divina-providencia-4",
           "kind": "fixed",
-          "label": "3º dia - Novena pelas Almas do Purgatório",
+          "label": "4º dia - Novena a Nossa Senhora da Divina Providência",
           "weekdaysOnly": true,
-          "videoId": "D4MWKReG_z0",
+          "videoId": "YQgPPYAZEdE",
           "cached": {
-            "videoId": "D4MWKReG_z0",
-            "title": "3º dia - Novena pelas Almas do Purgatório",
+            "videoId": "YQgPPYAZEdE",
+            "title": "4º dia - Novena a Nossa Senhora da Divina Providência",
             "channelTitle": "Padre Alex Nogueira",
             "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/D4MWKReG_z0/mqdefault.jpg"
+            "thumbnailUrl": "https://i.ytimg.com/vi/YQgPPYAZEdE/mqdefault.jpg"
           },
-          "activeFrom": "2026-10-26",
-          "activeUntil": "2026-10-26"
+          "activeFrom": "2026-11-05",
+          "activeUntil": "2026-11-05"
         },
         {
-          "id": "afternoon-novena-almas-4",
+          "id": "afternoon-novena-divina-providencia-5",
           "kind": "fixed",
-          "label": "4º dia - Novena pelas Almas do Purgatório",
+          "label": "5º dia - Novena a Nossa Senhora da Divina Providência",
           "weekdaysOnly": true,
-          "videoId": "qIwbimvZoVs",
+          "videoId": "1TKUaPehsR4",
           "cached": {
-            "videoId": "qIwbimvZoVs",
-            "title": "4º dia - Novena pelas Almas do Purgatório",
+            "videoId": "1TKUaPehsR4",
+            "title": "5º dia - Novena a Nossa Senhora da Divina Providência",
             "channelTitle": "Padre Alex Nogueira",
             "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/qIwbimvZoVs/mqdefault.jpg"
+            "thumbnailUrl": "https://i.ytimg.com/vi/1TKUaPehsR4/mqdefault.jpg"
           },
-          "activeFrom": "2026-10-27",
-          "activeUntil": "2026-10-27"
+          "activeFrom": "2026-11-06",
+          "activeUntil": "2026-11-06"
         },
         {
-          "id": "afternoon-novena-almas-5",
+          "id": "afternoon-novena-divina-providencia-6",
           "kind": "fixed",
-          "label": "5º dia - Novena pelas Almas do Purgatório",
+          "label": "6º dia - Novena a Nossa Senhora da Divina Providência",
           "weekdaysOnly": true,
-          "videoId": "McEVMHud_ho",
+          "videoId": "aoKaTiXhEss",
           "cached": {
-            "videoId": "McEVMHud_ho",
-            "title": "5º dia - Novena pelas Almas do Purgatório",
+            "videoId": "aoKaTiXhEss",
+            "title": "6º dia - Novena a Nossa Senhora da Divina Providência",
             "channelTitle": "Padre Alex Nogueira",
             "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/McEVMHud_ho/mqdefault.jpg"
+            "thumbnailUrl": "https://i.ytimg.com/vi/aoKaTiXhEss/mqdefault.jpg"
           },
-          "activeFrom": "2026-10-28",
-          "activeUntil": "2026-10-28"
+          "activeFrom": "2026-11-07",
+          "activeUntil": "2026-11-07"
         },
         {
-          "id": "afternoon-novena-almas-6",
+          "id": "afternoon-novena-divina-providencia-7",
           "kind": "fixed",
-          "label": "6º dia - Novena pelas Almas do Purgatório",
+          "label": "7º dia - Novena a Nossa Senhora da Divina Providência",
           "weekdaysOnly": true,
-          "videoId": "Gf6WR0nv3TQ",
+          "videoId": "BRavQOaHddQ",
           "cached": {
-            "videoId": "Gf6WR0nv3TQ",
-            "title": "6º dia - Novena pelas Almas do Purgatório",
+            "videoId": "BRavQOaHddQ",
+            "title": "7º dia - Novena a Nossa Senhora da Divina Providência",
             "channelTitle": "Padre Alex Nogueira",
             "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/Gf6WR0nv3TQ/mqdefault.jpg"
+            "thumbnailUrl": "https://i.ytimg.com/vi/BRavQOaHddQ/mqdefault.jpg"
           },
-          "activeFrom": "2026-10-29",
-          "activeUntil": "2026-10-29"
+          "activeFrom": "2026-11-08",
+          "activeUntil": "2026-11-08"
         },
         {
-          "id": "afternoon-novena-almas-7",
+          "id": "afternoon-novena-divina-providencia-8",
           "kind": "fixed",
-          "label": "7º dia - Novena pelas Almas do Purgatório",
+          "label": "8º dia - Novena a Nossa Senhora da Divina Providência",
           "weekdaysOnly": true,
-          "videoId": "O4mx-Mjw0pg",
+          "videoId": "33itqPx8jaY",
           "cached": {
-            "videoId": "O4mx-Mjw0pg",
-            "title": "7º dia - Novena pelas Almas do Purgatório",
+            "videoId": "33itqPx8jaY",
+            "title": "8º dia - Novena a Nossa Senhora da Divina Providência",
             "channelTitle": "Padre Alex Nogueira",
             "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/O4mx-Mjw0pg/mqdefault.jpg"
+            "thumbnailUrl": "https://i.ytimg.com/vi/33itqPx8jaY/mqdefault.jpg"
           },
-          "activeFrom": "2026-10-30",
-          "activeUntil": "2026-10-30"
+          "activeFrom": "2026-11-09",
+          "activeUntil": "2026-11-09"
         },
         {
-          "id": "afternoon-novena-almas-8",
+          "id": "afternoon-novena-divina-providencia-9",
           "kind": "fixed",
-          "label": "8º dia - Novena pelas Almas do Purgatório",
+          "label": "9º dia - Novena a Nossa Senhora da Divina Providência",
           "weekdaysOnly": true,
-          "videoId": "x3BaF-dB-7E",
+          "videoId": "oix67Lsi21w",
           "cached": {
-            "videoId": "x3BaF-dB-7E",
-            "title": "8º dia - Novena pelas Almas do Purgatório",
+            "videoId": "oix67Lsi21w",
+            "title": "9º dia - Novena a Nossa Senhora da Divina Providência",
             "channelTitle": "Padre Alex Nogueira",
             "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/x3BaF-dB-7E/mqdefault.jpg"
+            "thumbnailUrl": "https://i.ytimg.com/vi/oix67Lsi21w/mqdefault.jpg"
           },
-          "activeFrom": "2026-10-31",
-          "activeUntil": "2026-10-31"
-        },
-        {
-          "id": "afternoon-novena-almas-9",
-          "kind": "fixed",
-          "label": "9º dia - Novena pelas Almas do Purgatório",
-          "weekdaysOnly": true,
-          "videoId": "IeVw-t7x0fo",
-          "cached": {
-            "videoId": "IeVw-t7x0fo",
-            "title": "9º dia - Novena pelas Almas do Purgatório",
-            "channelTitle": "Padre Alex Nogueira",
-            "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/IeVw-t7x0fo/mqdefault.jpg"
-          },
-          "activeFrom": "2026-11-01",
-          "activeUntil": "2026-11-01"
+          "activeFrom": "2026-11-10",
+          "activeUntil": "2026-11-10"
         }
       ]
     }
