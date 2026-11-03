@@ -21,32 +21,34 @@ export const PADRE_ALEX: ChannelRef = {
   uploadsPlaylistId: "UUVCYH3CK9T4SW3yuO4jNOyw",
 };
 
-/** Last year's (2025) Novena pelas Almas do Purgatório (day 1 = 2026-10-24). */
-const ALMAS_PURGATORIO_DAYS: { day: number; date: string; videoId: string }[] = [
-  { day: 1, date: "2026-10-24", videoId: "BPihcH2Y5LQ" },
-  { day: 2, date: "2026-10-25", videoId: "9hPY3ILReZc" },
-  { day: 3, date: "2026-10-26", videoId: "D4MWKReG_z0" },
-  { day: 4, date: "2026-10-27", videoId: "qIwbimvZoVs" },
-  { day: 5, date: "2026-10-28", videoId: "McEVMHud_ho" },
-  { day: 6, date: "2026-10-29", videoId: "Gf6WR0nv3TQ" },
-  { day: 7, date: "2026-10-30", videoId: "O4mx-Mjw0pg" },
-  { day: 8, date: "2026-10-31", videoId: "x3BaF-dB-7E" },
-  { day: 9, date: "2026-11-01", videoId: "IeVw-t7x0fo" },
+/**
+ * 2024 Novena a Nossa Senhora da Divina Providência.
+ * Novena started 2026-11-02 (day 1); pins begin at day 2 on 2026-11-03.
+ */
+const DIVINA_PROVIDENCIA_DAYS: { day: number; date: string; videoId: string }[] = [
+  { day: 2, date: "2026-11-03", videoId: "FVQVIinZtM8" },
+  { day: 3, date: "2026-11-04", videoId: "68G7wlP43us" },
+  { day: 4, date: "2026-11-05", videoId: "YQgPPYAZEdE" },
+  { day: 5, date: "2026-11-06", videoId: "1TKUaPehsR4" },
+  { day: 6, date: "2026-11-07", videoId: "aoKaTiXhEss" },
+  { day: 7, date: "2026-11-08", videoId: "BRavQOaHddQ" },
+  { day: 8, date: "2026-11-09", videoId: "33itqPx8jaY" },
+  { day: 9, date: "2026-11-10", videoId: "oix67Lsi21w" },
 ];
 
-function almasPurgatorioSlots(
+function divinaProvidenciaSlots(
   prefix: "morning" | "afternoon",
   schedule: { weekdaysOnly?: true; weekendsOnly?: true },
 ): FixedItem[] {
-  return ALMAS_PURGATORIO_DAYS.map(({ day, date, videoId }) => ({
-    id: `${prefix}-novena-almas-${day}`,
+  return DIVINA_PROVIDENCIA_DAYS.map(({ day, date, videoId }) => ({
+    id: `${prefix}-novena-divina-providencia-${day}`,
     kind: "fixed" as const,
-    label: `${day}º dia - Novena pelas Almas do Purgatório`,
+    label: `${day}º dia - Novena a Nossa Senhora da Divina Providência`,
     ...schedule,
     videoId,
     cached: {
       videoId,
-      title: `${day}º dia - Novena pelas Almas do Purgatório`,
+      title: `${day}º dia - Novena a Nossa Senhora da Divina Providência`,
       channelTitle: "Padre Alex Nogueira",
       publishedAt: "",
       thumbnailUrl: `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`,
@@ -110,25 +112,7 @@ export const MORNING: RoutineConfig = {
         thumbnailUrl: "https://i.ytimg.com/vi/W6TYXyApVq8/mqdefault.jpg",
       },
     },
-    {
-      id: "morning-novena-judas",
-      kind: "latest",
-      label: "Novena a São Judas Tadeu",
-      weekendsOnly: true,
-      channel: PADRE_ALEX,
-      maxVideos: 1,
-      // One day behind the channel. An episode goes up around 23:00 in São
-      // Paulo the evening before *his* day, so by Saturday 05:45 here the one
-      // we want is about 32h old and his current one about 8h. 48h keeps those
-      // two and drops the one before; oldest is the day we are behind.
-      maxAgeHours: 48,
-      titleFilter: "são judas tadeu",
-      matchPreference: "oldest",
-      required: false,
-      activeFrom: "2026-10-20",
-      activeUntil: "2026-10-28",
-    },
-    ...almasPurgatorioSlots("morning", { weekendsOnly: true }),
+    ...divinaProvidenciaSlots("morning", { weekendsOnly: true }),
   ],
 };
 
@@ -162,25 +146,7 @@ export const AFTERNOON: RoutineConfig = {
       titleFilter: "boa noite",
       required: true,
     },
-    {
-      id: "afternoon-novena-judas",
-      kind: "latest",
-      label: "Novena a São Judas Tadeu",
-      weekdaysOnly: true,
-      channel: PADRE_ALEX,
-      maxVideos: 1,
-      // Same one-day lag as the weekend copy. At 16:00 the episode he published
-      // last night is ~18h old and the one from the night before ~42h, so the
-      // oldest match inside 48h is the day behind him. The window closes on
-      // the feast, 28 October.
-      maxAgeHours: 48,
-      titleFilter: "são judas tadeu",
-      matchPreference: "oldest",
-      required: false,
-      activeFrom: "2026-10-20",
-      activeUntil: "2026-10-28",
-    },
-    ...almasPurgatorioSlots("afternoon", { weekdaysOnly: true }),
+    ...divinaProvidenciaSlots("afternoon", { weekdaysOnly: true }),
   ],
 };
 
