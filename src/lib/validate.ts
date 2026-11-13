@@ -16,6 +16,23 @@ function makeId(prefix: string) {
   return `${prefix}_${Math.random().toString(36).slice(2, 9)}`;
 }
 
+function alwaysLastFlag(input: Record<string, unknown>, existing?: RoutineItem): true | undefined {
+  if (input.alwaysLast === true) return true;
+  if (input.alwaysLast === false) return undefined;
+  return existing?.alwaysLast ? true : undefined;
+}
+
+/** Slots marked alwaysLast stay after every other slot, in their own relative order. */
+export function withAlwaysLastAtEnd<T extends { alwaysLast?: boolean }>(items: T[]): T[] {
+  const head: T[] = [];
+  const tail: T[] = [];
+  for (const item of items) {
+    if (item.alwaysLast) tail.push(item);
+    else head.push(item);
+  }
+  return tail.length ? [...head, ...tail] : items;
+}
+
 export function sanitizeItem(raw: unknown, existing?: RoutineItem): RoutineItem | null {
   if (!raw || typeof raw !== "object") return null;
   const input = raw as Record<string, unknown>;
@@ -44,6 +61,7 @@ export function sanitizeItem(raw: unknown, existing?: RoutineItem): RoutineItem 
       weekendsOnly: input.weekendsOnly === true ? true : undefined,
       activeFrom: /^\d{4}-\d{2}-\d{2}$/.test(activeFrom) ? activeFrom : undefined,
       activeUntil: /^\d{4}-\d{2}-\d{2}$/.test(activeUntil) ? activeUntil : undefined,
+      alwaysLast: alwaysLastFlag(input, existing),
     };
   }
 
@@ -84,6 +102,7 @@ export function sanitizeItem(raw: unknown, existing?: RoutineItem): RoutineItem 
     weekendsOnly: input.weekendsOnly === true ? true : undefined,
     activeFrom: /^\d{4}-\d{2}-\d{2}$/.test(activeFrom) ? activeFrom : undefined,
     activeUntil: /^\d{4}-\d{2}-\d{2}$/.test(activeUntil) ? activeUntil : undefined,
+    alwaysLast: alwaysLastFlag(input, existing),
   };
 }
 
@@ -150,7 +169,7 @@ export function applyRoutinePatch(routine: RoutineConfig, raw: unknown): Routine
         return sanitizeItem(raw, typeof id === "string" ? byId.get(id) : undefined);
       })
       .filter((i): i is RoutineItem => Boolean(i));
-    next.items = items.slice(0, 20);
+    next.items = withAlwaysLastAtEnd(items.slice(0, 20));
   }
 
   return next;

@@ -4,10 +4,11 @@ An agent that keeps two YouTube prayer playlists up to date for you, every day.
 
 - **Oração da Manhã** — today's episode of *Programa Manhã de luz com Pe. Alex Nogueira* from
   [Educadora FM 90.9 de Jacarezinho-PR](https://www.youtube.com/@RadioEducadoradeJacarezinho),
-  followed by *Oração da Couraça de São Patrício* and *Consagração a São José*.
+  followed by *Oração da Couraça de São Patrício*, *Consagração a São José*, and — on weekdays —
+  *Milagroso Terço de Nossa Senhora Desatadora dos Nós* as the last video.
 - **Oração da Tarde** — *"Boa noite, meu Jesus"* from
   [Padre Alex Nogueira](https://www.youtube.com/@padrealexnogueira), picked up as soon as it is
-  published.
+  published, then *Terço da Divina Providência*, which stays the last video even when a novena is added.
 
 Each routine has its own build time and time zone. At that moment the agent fetches the latest
 uploads from the channels you follow, keeps only the ones that are actually from today, drops them
@@ -75,9 +76,10 @@ runs:
 | Daily | Uploads from one channel, filtered by age and optionally by title |
 | Fixed | One specific video, always in the same place |
 
-The morning routine ships as *Manhã de Luz → Couraça de São Patrício → Consagração a São José*, so
-only the first slot changes from day to day. The afternoon one watches Padre Alex for
-*"Boa noite, meu Jesus"* (around 15:45). Both routines are editable in the UI — add channels by
+The morning routine ships as *Manhã de Luz → Couraça de São Patrício → Consagração a São José →
+Milagroso Terço de Nossa Senhora Desatadora dos Nós* on weekdays, so only the first slot changes
+from day to day. The afternoon one watches Padre Alex for *"Boa noite, meu Jesus"* (around 15:45),
+then pins *Terço da Divina Providência* last — that closer stays after any novena added later. Both routines are editable in the UI — add channels by
 handle, link or name, pin videos by link, and reorder the slots.
 
 Per-slot settings worth knowing:

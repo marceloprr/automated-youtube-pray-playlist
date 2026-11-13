@@ -157,9 +157,19 @@ export async function planRoutine(
     slots.push({ itemId: item.id, label: item.label, kind: "latest", videos: fresh, warning });
   }
 
+  // alwaysLast slots play after everything else that runs today, even when a
+  // later edit appends a novena after them in the routine list.
+  const alwaysLast = new Set(routine.items.filter((item) => item.alwaysLast).map((item) => item.id));
+  const orderedSlots = alwaysLast.size
+    ? [
+        ...slots.filter((slot) => !alwaysLast.has(slot.itemId)),
+        ...slots.filter((slot) => alwaysLast.has(slot.itemId)),
+      ]
+    : slots;
+
   const seen = new Set<string>();
   const videos: VideoRef[] = [];
-  for (const slot of slots) {
+  for (const slot of orderedSlots) {
     for (const video of slot.videos) {
       if (seen.has(video.videoId)) continue;
       seen.add(video.videoId);
@@ -170,7 +180,7 @@ export async function planRoutine(
   const withDurations = await enrichDurations(client, videos);
   if (withDurations !== videos) {
     const byId = new Map(withDurations.map((v) => [v.videoId, v]));
-    for (const slot of slots) {
+    for (const slot of orderedSlots) {
       slot.videos = slot.videos.map((video) => byId.get(video.videoId) ?? video);
     }
   }
@@ -186,7 +196,7 @@ export async function planRoutine(
       now,
       videos: withDurations,
     }),
-    slots,
+    slots: orderedSlots,
     videos: withDurations,
     warnings,
     blocking,

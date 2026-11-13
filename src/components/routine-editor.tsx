@@ -27,6 +27,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { resolveChannel, resolveVideo } from "@/lib/client";
 import type { RoutineConfig, RoutineItem } from "@/lib/types";
+import { withAlwaysLastAtEnd } from "@/lib/validate";
 
 type Props = {
   routine: RoutineConfig;
@@ -88,8 +89,13 @@ export function RoutineEditor({ routine, timezones, open, onOpenChange, onSave }
       const items = [...d.items];
       const target = index + delta;
       if (target < 0 || target >= items.length) return d;
+      const moving = items[index];
+      const neighbor = items[target];
+      // The closing pin stays after every other slot, including ones added later.
+      if (moving?.alwaysLast && delta < 0) return d;
+      if (neighbor?.alwaysLast && !moving?.alwaysLast && delta > 0) return d;
       [items[index], items[target]] = [items[target], items[index]];
-      return { ...d, items };
+      return { ...d, items: withAlwaysLastAtEnd(items) };
     });
 
   const removeItem = (id: string) =>
@@ -123,10 +129,10 @@ export function RoutineEditor({ routine, timezones, open, onOpenChange, onSave }
       const video = await resolveVideo(videoQuery);
       setDraft((d) => ({
         ...d,
-        items: [
+        items: withAlwaysLastAtEnd([
           ...d.items,
           { id: newId(), kind: "fixed", label: video.title.slice(0, 60), videoId: video.videoId, cached: video },
-        ],
+        ]),
       }));
       setVideoQuery("");
       toast.success(`Added "${video.title}"`);
@@ -144,7 +150,7 @@ export function RoutineEditor({ routine, timezones, open, onOpenChange, onSave }
       const channel = await resolveChannel(channelQuery);
       setDraft((d) => ({
         ...d,
-        items: [
+        items: withAlwaysLastAtEnd([
           ...d.items,
           {
             id: newId(),
@@ -155,7 +161,7 @@ export function RoutineEditor({ routine, timezones, open, onOpenChange, onSave }
             maxAgeHours: 24,
             required: true,
           },
-        ],
+        ]),
       }));
       setChannelQuery("");
       toast.success(`Watching ${channel.title}`);
@@ -246,6 +252,11 @@ export function RoutineEditor({ routine, timezones, open, onOpenChange, onSave }
                             ends {item.activeUntil}
                           </Badge>
                         )}
+                        {item.alwaysLast && (
+                          <Badge variant="outline" className="font-normal">
+                            Always last
+                          </Badge>
+                        )}
                         <Input
                           value={item.label}
                           onChange={(e) => updateItem(item.id, { label: e.target.value })}
@@ -263,7 +274,7 @@ export function RoutineEditor({ routine, timezones, open, onOpenChange, onSave }
                         variant="ghost"
                         size="icon"
                         className="size-8"
-                        disabled={index === 0}
+                        disabled={index === 0 || Boolean(item.alwaysLast)}
                         onClick={() => moveItem(index, -1)}
                         aria-label="Move up"
                       >
@@ -273,7 +284,10 @@ export function RoutineEditor({ routine, timezones, open, onOpenChange, onSave }
                         variant="ghost"
                         size="icon"
                         className="size-8"
-                        disabled={index === draft.items.length - 1}
+                        disabled={
+                          index === draft.items.length - 1 ||
+                          Boolean(draft.items[index + 1]?.alwaysLast && !item.alwaysLast)
+                        }
                         onClick={() => moveItem(index, 1)}
                         aria-label="Move down"
                       >

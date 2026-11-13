@@ -113,6 +113,21 @@ export const MORNING: RoutineConfig = {
       },
     },
     ...divinaProvidenciaSlots("morning", { weekendsOnly: true }),
+    {
+      id: "morning-terco-desatadora",
+      kind: "fixed",
+      label: "Milagroso Terço de Nossa Senhora Desatadora dos Nós",
+      weekdaysOnly: true,
+      videoId: "V9mwxGfFlVg",
+      cached: {
+        videoId: "V9mwxGfFlVg",
+        title:
+          "Milagroso Terço de Nossa Senhora Desatadora dos Nós - Instituto Hesed #ExercitodeSãoMiguel🛡️⚔️",
+        channelTitle: "Ir Kelly Patricia OFICIAL / Instituto Hesed",
+        publishedAt: "",
+        thumbnailUrl: "https://i.ytimg.com/vi/V9mwxGfFlVg/hqdefault.jpg",
+      },
+    },
   ],
 };
 
@@ -147,6 +162,22 @@ export const AFTERNOON: RoutineConfig = {
       required: true,
     },
     ...divinaProvidenciaSlots("afternoon", { weekdaysOnly: true }),
+    {
+      id: "afternoon-terco-divina-providencia",
+      kind: "fixed",
+      label: "Terço da Divina Providência",
+      weekdaysOnly: true,
+      // Stays after every other afternoon slot, including novenas added later.
+      alwaysLast: true,
+      videoId: "p36exDegdCU",
+      cached: {
+        videoId: "p36exDegdCU",
+        title: "Terço da Divina Providência",
+        channelTitle: "Padre Alex Nogueira",
+        publishedAt: "",
+        thumbnailUrl: "https://i.ytimg.com/vi/p36exDegdCU/hqdefault.jpg",
+      },
+    },
   ],
 };
 
