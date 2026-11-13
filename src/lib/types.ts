@@ -40,6 +40,11 @@ type ItemSchedule = {
    * stop when the novena or series ends.
    */
   activeUntil?: string;
+  /**
+   * Keep this slot after every other slot that runs the same day. New pins
+   * (a novena, another prayer) are inserted ahead of it, so it stays last.
+   */
+  alwaysLast?: boolean;
 };
 
 export type FixedItem = {
