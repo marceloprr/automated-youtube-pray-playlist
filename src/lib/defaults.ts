@@ -1,4 +1,4 @@
-import type { AppConfig, ChannelRef, FixedItem, RoutineConfig } from "@/lib/types";
+import type { AppConfig, ChannelRef, LatestItem, RoutineConfig } from "@/lib/types";
 
 export const DEFAULT_TIMEZONE = process.env.PRAYER_TIMEZONE || "America/New_York";
 export const DEFAULT_LOCALE = process.env.PRAYER_LOCALE || "pt-BR";
@@ -22,40 +22,30 @@ export const PADRE_ALEX: ChannelRef = {
 };
 
 /**
- * 2024 Novena a Nossa Senhora da Divina Providência.
- * Novena started 2026-11-02 (day 1); pins begin at day 2 on 2026-11-03.
+ * Novena a Nossa Senhora das Graças, one day behind Pe. Alex.
+ * His 1º dia went up the night of 17 Nov; that day was prayed on 19 Nov.
+ * The slot runs 20–27 Nov, so the 20th plays the 2º dia and the 27th the 9º.
+ * An episode goes up around 23:00 in São Paulo the evening before his day, so
+ * 48h keeps his current day and the one before it; oldest is the day behind.
  */
-const DIVINA_PROVIDENCIA_DAYS: { day: number; date: string; videoId: string }[] = [
-  { day: 2, date: "2026-11-03", videoId: "FVQVIinZtM8" },
-  { day: 3, date: "2026-11-04", videoId: "68G7wlP43us" },
-  { day: 4, date: "2026-11-05", videoId: "YQgPPYAZEdE" },
-  { day: 5, date: "2026-11-06", videoId: "1TKUaPehsR4" },
-  { day: 6, date: "2026-11-07", videoId: "aoKaTiXhEss" },
-  { day: 7, date: "2026-11-08", videoId: "BRavQOaHddQ" },
-  { day: 8, date: "2026-11-09", videoId: "33itqPx8jaY" },
-  { day: 9, date: "2026-11-10", videoId: "oix67Lsi21w" },
-];
-
-function divinaProvidenciaSlots(
+function gracasNovena(
   prefix: "morning" | "afternoon",
   schedule: { weekdaysOnly?: true; weekendsOnly?: true },
-): FixedItem[] {
-  return DIVINA_PROVIDENCIA_DAYS.map(({ day, date, videoId }) => ({
-    id: `${prefix}-novena-divina-providencia-${day}`,
-    kind: "fixed" as const,
-    label: `${day}º dia - Novena a Nossa Senhora da Divina Providência`,
+): LatestItem {
+  return {
+    id: `${prefix}-novena-gracas`,
+    kind: "latest",
+    label: "Novena a Nossa Senhora das Graças",
     ...schedule,
-    videoId,
-    cached: {
-      videoId,
-      title: `${day}º dia - Novena a Nossa Senhora da Divina Providência`,
-      channelTitle: "Padre Alex Nogueira",
-      publishedAt: "",
-      thumbnailUrl: `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`,
-    },
-    activeFrom: date,
-    activeUntil: date,
-  }));
+    channel: PADRE_ALEX,
+    maxVideos: 1,
+    maxAgeHours: 48,
+    titleFilter: "nossa senhora das graças",
+    matchPreference: "oldest",
+    required: false,
+    activeFrom: "2026-11-20",
+    activeUntil: "2026-11-27",
+  };
 }
 
 export const MORNING: RoutineConfig = {
@@ -112,7 +102,7 @@ export const MORNING: RoutineConfig = {
         thumbnailUrl: "https://i.ytimg.com/vi/W6TYXyApVq8/mqdefault.jpg",
       },
     },
-    ...divinaProvidenciaSlots("morning", { weekendsOnly: true }),
+    gracasNovena("morning", { weekendsOnly: true }),
     {
       id: "morning-terco-desatadora",
       kind: "fixed",
@@ -161,7 +151,7 @@ export const AFTERNOON: RoutineConfig = {
       titleFilter: "boa noite",
       required: true,
     },
-    ...divinaProvidenciaSlots("afternoon", { weekdaysOnly: true }),
+    gracasNovena("afternoon", { weekdaysOnly: true }),
     {
       id: "afternoon-terco-divina-providencia",
       kind: "fixed",
