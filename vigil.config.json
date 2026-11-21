@@ -61,132 +61,23 @@
           }
         },
         {
-          "id": "morning-novena-divina-providencia-2",
-          "kind": "fixed",
-          "label": "2º dia - Novena a Nossa Senhora da Divina Providência",
+          "id": "morning-novena-gracas",
+          "kind": "latest",
+          "label": "Novena a Nossa Senhora das Graças",
           "weekendsOnly": true,
-          "videoId": "FVQVIinZtM8",
-          "cached": {
-            "videoId": "FVQVIinZtM8",
-            "title": "2º dia - Novena a Nossa Senhora da Divina Providência",
-            "channelTitle": "Padre Alex Nogueira",
-            "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/FVQVIinZtM8/mqdefault.jpg"
+          "channel": {
+            "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
+            "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",
+            "title": "Padre Alex Nogueira",
+            "handle": "@padrealexnogueira"
           },
-          "activeFrom": "2026-11-03",
-          "activeUntil": "2026-11-03"
-        },
-        {
-          "id": "morning-novena-divina-providencia-3",
-          "kind": "fixed",
-          "label": "3º dia - Novena a Nossa Senhora da Divina Providência",
-          "weekendsOnly": true,
-          "videoId": "68G7wlP43us",
-          "cached": {
-            "videoId": "68G7wlP43us",
-            "title": "3º dia - Novena a Nossa Senhora da Divina Providência",
-            "channelTitle": "Padre Alex Nogueira",
-            "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/68G7wlP43us/mqdefault.jpg"
-          },
-          "activeFrom": "2026-11-04",
-          "activeUntil": "2026-11-04"
-        },
-        {
-          "id": "morning-novena-divina-providencia-4",
-          "kind": "fixed",
-          "label": "4º dia - Novena a Nossa Senhora da Divina Providência",
-          "weekendsOnly": true,
-          "videoId": "YQgPPYAZEdE",
-          "cached": {
-            "videoId": "YQgPPYAZEdE",
-            "title": "4º dia - Novena a Nossa Senhora da Divina Providência",
-            "channelTitle": "Padre Alex Nogueira",
-            "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/YQgPPYAZEdE/mqdefault.jpg"
-          },
-          "activeFrom": "2026-11-05",
-          "activeUntil": "2026-11-05"
-        },
-        {
-          "id": "morning-novena-divina-providencia-5",
-          "kind": "fixed",
-          "label": "5º dia - Novena a Nossa Senhora da Divina Providência",
-          "weekendsOnly": true,
-          "videoId": "1TKUaPehsR4",
-          "cached": {
-            "videoId": "1TKUaPehsR4",
-            "title": "5º dia - Novena a Nossa Senhora da Divina Providência",
-            "channelTitle": "Padre Alex Nogueira",
-            "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/1TKUaPehsR4/mqdefault.jpg"
-          },
-          "activeFrom": "2026-11-06",
-          "activeUntil": "2026-11-06"
-        },
-        {
-          "id": "morning-novena-divina-providencia-6",
-          "kind": "fixed",
-          "label": "6º dia - Novena a Nossa Senhora da Divina Providência",
-          "weekendsOnly": true,
-          "videoId": "aoKaTiXhEss",
-          "cached": {
-            "videoId": "aoKaTiXhEss",
-            "title": "6º dia - Novena a Nossa Senhora da Divina Providência",
-            "channelTitle": "Padre Alex Nogueira",
-            "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/aoKaTiXhEss/mqdefault.jpg"
-          },
-          "activeFrom": "2026-11-07",
-          "activeUntil": "2026-11-07"
-        },
-        {
-          "id": "morning-novena-divina-providencia-7",
-          "kind": "fixed",
-          "label": "7º dia - Novena a Nossa Senhora da Divina Providência",
-          "weekendsOnly": true,
-          "videoId": "BRavQOaHddQ",
-          "cached": {
-            "videoId": "BRavQOaHddQ",
-            "title": "7º dia - Novena a Nossa Senhora da Divina Providência",
-            "channelTitle": "Padre Alex Nogueira",
-            "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/BRavQOaHddQ/mqdefault.jpg"
-          },
-          "activeFrom": "2026-11-08",
-          "activeUntil": "2026-11-08"
-        },
-        {
-          "id": "morning-novena-divina-providencia-8",
-          "kind": "fixed",
-          "label": "8º dia - Novena a Nossa Senhora da Divina Providência",
-          "weekendsOnly": true,
-          "videoId": "33itqPx8jaY",
-          "cached": {
-            "videoId": "33itqPx8jaY",
-            "title": "8º dia - Novena a Nossa Senhora da Divina Providência",
-            "channelTitle": "Padre Alex Nogueira",
-            "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/33itqPx8jaY/mqdefault.jpg"
-          },
-          "activeFrom": "2026-11-09",
-          "activeUntil": "2026-11-09"
-        },
-        {
-          "id": "morning-novena-divina-providencia-9",
-          "kind": "fixed",
-          "label": "9º dia - Novena a Nossa Senhora da Divina Providência",
-          "weekendsOnly": true,
-          "videoId": "oix67Lsi21w",
-          "cached": {
-            "videoId": "oix67Lsi21w",
-            "title": "9º dia - Novena a Nossa Senhora da Divina Providência",
-            "channelTitle": "Padre Alex Nogueira",
-            "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/oix67Lsi21w/mqdefault.jpg"
-          },
-          "activeFrom": "2026-11-10",
-          "activeUntil": "2026-11-10"
+          "maxVideos": 1,
+          "maxAgeHours": 48,
+          "titleFilter": "nossa senhora das graças",
+          "matchPreference": "oldest",
+          "required": false,
+          "activeFrom": "2026-11-20",
+          "activeUntil": "2026-11-27"
         },
         {
           "id": "morning-terco-desatadora",
@@ -238,132 +129,23 @@
           "required": true
         },
         {
-          "id": "afternoon-novena-divina-providencia-2",
-          "kind": "fixed",
-          "label": "2º dia - Novena a Nossa Senhora da Divina Providência",
+          "id": "afternoon-novena-gracas",
+          "kind": "latest",
+          "label": "Novena a Nossa Senhora das Graças",
           "weekdaysOnly": true,
-          "videoId": "FVQVIinZtM8",
-          "cached": {
-            "videoId": "FVQVIinZtM8",
-            "title": "2º dia - Novena a Nossa Senhora da Divina Providência",
-            "channelTitle": "Padre Alex Nogueira",
-            "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/FVQVIinZtM8/mqdefault.jpg"
+          "channel": {
+            "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
+            "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",
+            "title": "Padre Alex Nogueira",
+            "handle": "@padrealexnogueira"
           },
-          "activeFrom": "2026-11-03",
-          "activeUntil": "2026-11-03"
-        },
-        {
-          "id": "afternoon-novena-divina-providencia-3",
-          "kind": "fixed",
-          "label": "3º dia - Novena a Nossa Senhora da Divina Providência",
-          "weekdaysOnly": true,
-          "videoId": "68G7wlP43us",
-          "cached": {
-            "videoId": "68G7wlP43us",
-            "title": "3º dia - Novena a Nossa Senhora da Divina Providência",
-            "channelTitle": "Padre Alex Nogueira",
-            "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/68G7wlP43us/mqdefault.jpg"
-          },
-          "activeFrom": "2026-11-04",
-          "activeUntil": "2026-11-04"
-        },
-        {
-          "id": "afternoon-novena-divina-providencia-4",
-          "kind": "fixed",
-          "label": "4º dia - Novena a Nossa Senhora da Divina Providência",
-          "weekdaysOnly": true,
-          "videoId": "YQgPPYAZEdE",
-          "cached": {
-            "videoId": "YQgPPYAZEdE",
-            "title": "4º dia - Novena a Nossa Senhora da Divina Providência",
-            "channelTitle": "Padre Alex Nogueira",
-            "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/YQgPPYAZEdE/mqdefault.jpg"
-          },
-          "activeFrom": "2026-11-05",
-          "activeUntil": "2026-11-05"
-        },
-        {
-          "id": "afternoon-novena-divina-providencia-5",
-          "kind": "fixed",
-          "label": "5º dia - Novena a Nossa Senhora da Divina Providência",
-          "weekdaysOnly": true,
-          "videoId": "1TKUaPehsR4",
-          "cached": {
-            "videoId": "1TKUaPehsR4",
-            "title": "5º dia - Novena a Nossa Senhora da Divina Providência",
-            "channelTitle": "Padre Alex Nogueira",
-            "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/1TKUaPehsR4/mqdefault.jpg"
-          },
-          "activeFrom": "2026-11-06",
-          "activeUntil": "2026-11-06"
-        },
-        {
-          "id": "afternoon-novena-divina-providencia-6",
-          "kind": "fixed",
-          "label": "6º dia - Novena a Nossa Senhora da Divina Providência",
-          "weekdaysOnly": true,
-          "videoId": "aoKaTiXhEss",
-          "cached": {
-            "videoId": "aoKaTiXhEss",
-            "title": "6º dia - Novena a Nossa Senhora da Divina Providência",
-            "channelTitle": "Padre Alex Nogueira",
-            "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/aoKaTiXhEss/mqdefault.jpg"
-          },
-          "activeFrom": "2026-11-07",
-          "activeUntil": "2026-11-07"
-        },
-        {
-          "id": "afternoon-novena-divina-providencia-7",
-          "kind": "fixed",
-          "label": "7º dia - Novena a Nossa Senhora da Divina Providência",
-          "weekdaysOnly": true,
-          "videoId": "BRavQOaHddQ",
-          "cached": {
-            "videoId": "BRavQOaHddQ",
-            "title": "7º dia - Novena a Nossa Senhora da Divina Providência",
-            "channelTitle": "Padre Alex Nogueira",
-            "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/BRavQOaHddQ/mqdefault.jpg"
-          },
-          "activeFrom": "2026-11-08",
-          "activeUntil": "2026-11-08"
-        },
-        {
-          "id": "afternoon-novena-divina-providencia-8",
-          "kind": "fixed",
-          "label": "8º dia - Novena a Nossa Senhora da Divina Providência",
-          "weekdaysOnly": true,
-          "videoId": "33itqPx8jaY",
-          "cached": {
-            "videoId": "33itqPx8jaY",
-            "title": "8º dia - Novena a Nossa Senhora da Divina Providência",
-            "channelTitle": "Padre Alex Nogueira",
-            "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/33itqPx8jaY/mqdefault.jpg"
-          },
-          "activeFrom": "2026-11-09",
-          "activeUntil": "2026-11-09"
-        },
-        {
-          "id": "afternoon-novena-divina-providencia-9",
-          "kind": "fixed",
-          "label": "9º dia - Novena a Nossa Senhora da Divina Providência",
-          "weekdaysOnly": true,
-          "videoId": "oix67Lsi21w",
-          "cached": {
-            "videoId": "oix67Lsi21w",
-            "title": "9º dia - Novena a Nossa Senhora da Divina Providência",
-            "channelTitle": "Padre Alex Nogueira",
-            "publishedAt": "",
-            "thumbnailUrl": "https://i.ytimg.com/vi/oix67Lsi21w/mqdefault.jpg"
-          },
-          "activeFrom": "2026-11-10",
-          "activeUntil": "2026-11-10"
+          "maxVideos": 1,
+          "maxAgeHours": 48,
+          "titleFilter": "nossa senhora das graças",
+          "matchPreference": "oldest",
+          "required": false,
+          "activeFrom": "2026-11-20",
+          "activeUntil": "2026-11-27"
         },
         {
           "id": "afternoon-terco-divina-providencia",
