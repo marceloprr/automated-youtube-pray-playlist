@@ -48,6 +48,31 @@ function gracasNovena(
   };
 }
 
+/**
+ * Advento com Maria — daily Advent prayer with Pe. Alex.
+ * Titles look like "Advento com Maria - 29/11". Day 1 went up the night of
+ * 28 Nov (03:00 UTC on the 29th); each episode is for that calendar day.
+ * Advent runs through Christmas Eve. A 30h window keeps only today's upload.
+ */
+function adventoComMaria(
+  prefix: "morning" | "afternoon",
+  schedule: { weekdaysOnly?: true; weekendsOnly?: true },
+): LatestItem {
+  return {
+    id: `${prefix}-advento-com-maria`,
+    kind: "latest",
+    label: "Advento com Maria",
+    ...schedule,
+    channel: PADRE_ALEX,
+    maxVideos: 1,
+    maxAgeHours: 30,
+    titleFilter: "advento com maria",
+    required: false,
+    activeFrom: "2026-11-29",
+    activeUntil: "2026-12-24",
+  };
+}
+
 export const MORNING: RoutineConfig = {
   id: "morning",
   name: "Oração da Manhã",
@@ -103,6 +128,7 @@ export const MORNING: RoutineConfig = {
       },
     },
     gracasNovena("morning", { weekendsOnly: true }),
+    adventoComMaria("morning", { weekendsOnly: true }),
     {
       id: "morning-terco-desatadora",
       kind: "fixed",
@@ -152,6 +178,7 @@ export const AFTERNOON: RoutineConfig = {
       required: true,
     },
     gracasNovena("afternoon", { weekdaysOnly: true }),
+    adventoComMaria("afternoon", { weekdaysOnly: true }),
     {
       id: "afternoon-terco-divina-providencia",
       kind: "fixed",
