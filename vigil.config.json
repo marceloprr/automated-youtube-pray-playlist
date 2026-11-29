@@ -80,6 +80,24 @@
           "activeUntil": "2026-11-27"
         },
         {
+          "id": "morning-advento-com-maria",
+          "kind": "latest",
+          "label": "Advento com Maria",
+          "weekendsOnly": true,
+          "channel": {
+            "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
+            "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",
+            "title": "Padre Alex Nogueira",
+            "handle": "@padrealexnogueira"
+          },
+          "maxVideos": 1,
+          "maxAgeHours": 30,
+          "titleFilter": "advento com maria",
+          "required": false,
+          "activeFrom": "2026-11-29",
+          "activeUntil": "2026-12-24"
+        },
+        {
           "id": "morning-terco-desatadora",
           "kind": "fixed",
           "label": "Milagroso Terço de Nossa Senhora Desatadora dos Nós",
@@ -146,6 +164,24 @@
           "required": false,
           "activeFrom": "2026-11-20",
           "activeUntil": "2026-11-27"
+        },
+        {
+          "id": "afternoon-advento-com-maria",
+          "kind": "latest",
+          "label": "Advento com Maria",
+          "weekdaysOnly": true,
+          "channel": {
+            "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
+            "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",
+            "title": "Padre Alex Nogueira",
+            "handle": "@padrealexnogueira"
+          },
+          "maxVideos": 1,
+          "maxAgeHours": 30,
+          "titleFilter": "advento com maria",
+          "required": false,
+          "activeFrom": "2026-11-29",
+          "activeUntil": "2026-12-24"
         },
         {
           "id": "afternoon-terco-divina-providencia",
