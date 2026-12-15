@@ -98,6 +98,24 @@
           "activeUntil": "2026-12-24"
         },
         {
+          "id": "morning-novena-natal",
+          "kind": "latest",
+          "label": "Novena de Natal 2026",
+          "weekendsOnly": true,
+          "channel": {
+            "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
+            "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",
+            "title": "Padre Alex Nogueira",
+            "handle": "@padrealexnogueira"
+          },
+          "maxVideos": 1,
+          "maxAgeHours": 30,
+          "titleFilter": "novena de natal",
+          "required": false,
+          "activeFrom": "2026-12-15",
+          "activeUntil": "2026-12-23"
+        },
+        {
           "id": "morning-terco-desatadora",
           "kind": "fixed",
           "label": "Milagroso Terço de Nossa Senhora Desatadora dos Nós",
@@ -182,6 +200,24 @@
           "required": false,
           "activeFrom": "2026-11-29",
           "activeUntil": "2026-12-24"
+        },
+        {
+          "id": "afternoon-novena-natal",
+          "kind": "latest",
+          "label": "Novena de Natal 2026",
+          "weekdaysOnly": true,
+          "channel": {
+            "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
+            "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",
+            "title": "Padre Alex Nogueira",
+            "handle": "@padrealexnogueira"
+          },
+          "maxVideos": 1,
+          "maxAgeHours": 30,
+          "titleFilter": "novena de natal",
+          "required": false,
+          "activeFrom": "2026-12-15",
+          "activeUntil": "2026-12-23"
         },
         {
           "id": "afternoon-terco-divina-providencia",
