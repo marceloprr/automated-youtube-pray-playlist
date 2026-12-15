@@ -73,6 +73,31 @@ function adventoComMaria(
   };
 }
 
+/**
+ * Novena de Natal 2026 — daily Christmas novena with Pe. Alex.
+ * Titles look like "1º dia - Novena de Natal 2026". Day 1 went up around
+ * 01:30 UTC on 15 Dec; each episode is for that calendar day. Nine days run
+ * through 23 Dec. A 30h window keeps only today's upload.
+ */
+function novenaDeNatal(
+  prefix: "morning" | "afternoon",
+  schedule: { weekdaysOnly?: true; weekendsOnly?: true },
+): LatestItem {
+  return {
+    id: `${prefix}-novena-natal`,
+    kind: "latest",
+    label: "Novena de Natal 2026",
+    ...schedule,
+    channel: PADRE_ALEX,
+    maxVideos: 1,
+    maxAgeHours: 30,
+    titleFilter: "novena de natal",
+    required: false,
+    activeFrom: "2026-12-15",
+    activeUntil: "2026-12-23",
+  };
+}
+
 export const MORNING: RoutineConfig = {
   id: "morning",
   name: "Oração da Manhã",
@@ -129,6 +154,7 @@ export const MORNING: RoutineConfig = {
     },
     gracasNovena("morning", { weekendsOnly: true }),
     adventoComMaria("morning", { weekendsOnly: true }),
+    novenaDeNatal("morning", { weekendsOnly: true }),
     {
       id: "morning-terco-desatadora",
       kind: "fixed",
@@ -179,6 +205,7 @@ export const AFTERNOON: RoutineConfig = {
     },
     gracasNovena("afternoon", { weekdaysOnly: true }),
     adventoComMaria("afternoon", { weekdaysOnly: true }),
+    novenaDeNatal("afternoon", { weekdaysOnly: true }),
     {
       id: "afternoon-terco-divina-providencia",
       kind: "fixed",
