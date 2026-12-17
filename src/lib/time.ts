@@ -78,9 +78,16 @@ export function weekdayIndex(date: Date, timeZone: string): number {
   return { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[short] ?? 0;
 }
 
+/**
+ * One-off calendar days that should use the weekend playlist mix (no afternoon;
+ * morning gets weekendsOnly slots). Cleared after these dates pass.
+ */
+const EXTRA_WEEKEND_DATES = new Set(["2026-12-17", "2026-12-18"]);
+
 export function isWeekend(date: Date, timeZone: string): boolean {
   const day = weekdayIndex(date, timeZone);
-  return day === 0 || day === 6;
+  if (day === 0 || day === 6) return true;
+  return EXTRA_WEEKEND_DATES.has(localDateKey(date, timeZone));
 }
 
 /** Whether a routine or slot runs on this calendar day in the given timezone. */
