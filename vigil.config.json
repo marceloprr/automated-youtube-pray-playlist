@@ -116,6 +116,24 @@
           "activeUntil": "2026-12-23"
         },
         {
+          "id": "morning-dozena-oracao",
+          "kind": "latest",
+          "label": "Dozena de Oração 2027",
+          "weekendsOnly": true,
+          "channel": {
+            "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
+            "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",
+            "title": "Padre Alex Nogueira",
+            "handle": "@padrealexnogueira"
+          },
+          "maxVideos": 1,
+          "maxAgeHours": 30,
+          "titleFilter": "12 dias de oração",
+          "required": false,
+          "activeFrom": "2027-01-01",
+          "activeUntil": "2027-01-12"
+        },
+        {
           "id": "morning-terco-desatadora",
           "kind": "fixed",
           "label": "Milagroso Terço de Nossa Senhora Desatadora dos Nós",
@@ -218,6 +236,24 @@
           "required": false,
           "activeFrom": "2026-12-15",
           "activeUntil": "2026-12-23"
+        },
+        {
+          "id": "afternoon-dozena-oracao",
+          "kind": "latest",
+          "label": "Dozena de Oração 2027",
+          "weekdaysOnly": true,
+          "channel": {
+            "channelId": "UCVCYH3CK9T4SW3yuO4jNOyw",
+            "uploadsPlaylistId": "UUVCYH3CK9T4SW3yuO4jNOyw",
+            "title": "Padre Alex Nogueira",
+            "handle": "@padrealexnogueira"
+          },
+          "maxVideos": 1,
+          "maxAgeHours": 30,
+          "titleFilter": "12 dias de oração",
+          "required": false,
+          "activeFrom": "2027-01-01",
+          "activeUntil": "2027-01-12"
         },
         {
           "id": "afternoon-terco-divina-providencia",
