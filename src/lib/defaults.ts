@@ -98,6 +98,32 @@ function novenaDeNatal(
   };
 }
 
+/**
+ * Dozena de Oração 2027 — twelve days of prayer for the new year with Pe. Alex.
+ * Titles look like "1º dia - 12 dias de oração pelo ano de 2027". Day 1 went up
+ * at midnight in São Paulo on 1 Jan (03:00 UTC); each episode is for that
+ * calendar day. Twelve days run through 12 Jan. A 30h window keeps only
+ * today's upload.
+ */
+function dozenaDeOracao(
+  prefix: "morning" | "afternoon",
+  schedule: { weekdaysOnly?: true; weekendsOnly?: true },
+): LatestItem {
+  return {
+    id: `${prefix}-dozena-oracao`,
+    kind: "latest",
+    label: "Dozena de Oração 2027",
+    ...schedule,
+    channel: PADRE_ALEX,
+    maxVideos: 1,
+    maxAgeHours: 30,
+    titleFilter: "12 dias de oração",
+    required: false,
+    activeFrom: "2027-01-01",
+    activeUntil: "2027-01-12",
+  };
+}
+
 export const MORNING: RoutineConfig = {
   id: "morning",
   name: "Oração da Manhã",
@@ -155,6 +181,7 @@ export const MORNING: RoutineConfig = {
     gracasNovena("morning", { weekendsOnly: true }),
     adventoComMaria("morning", { weekendsOnly: true }),
     novenaDeNatal("morning", { weekendsOnly: true }),
+    dozenaDeOracao("morning", { weekendsOnly: true }),
     {
       id: "morning-terco-desatadora",
       kind: "fixed",
@@ -206,6 +233,7 @@ export const AFTERNOON: RoutineConfig = {
     gracasNovena("afternoon", { weekdaysOnly: true }),
     adventoComMaria("afternoon", { weekdaysOnly: true }),
     novenaDeNatal("afternoon", { weekdaysOnly: true }),
+    dozenaDeOracao("afternoon", { weekdaysOnly: true }),
     {
       id: "afternoon-terco-divina-providencia",
       kind: "fixed",
